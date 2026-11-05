@@ -7,7 +7,10 @@ use leptos_router::{
     components::{Route, Router, Routes},
 };
 
-use crate::shared::ui::Button;
+use icons::PanelLeft;
+
+use crate::shared::ui::{Button, SidenavInset, SidenavTrigger, SidenavWrapper};
+use crate::widgets::sidebar::{Sidebar, SidebarMobileSheet, SidebarViewModel};
 
 #[must_use]
 pub fn shell(options: LeptosOptions) -> impl IntoView {
@@ -21,7 +24,7 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
                 <HydrationScripts options/>
                 <MetaTags/>
             </head>
-            <body>
+            <body class="h-svh">
                 <App/>
             </body>
         </html>
@@ -33,6 +36,8 @@ pub fn App() -> impl IntoView {
     // Provides context that manages stylesheets, titles, meta tags, etc.
     provide_meta_context();
 
+    let sidebar = SidebarViewModel::new();
+
     view! {
         // injects a stylesheet into the document <head>
         // id=leptos means cargo-leptos will hot-reload this stylesheet
@@ -43,11 +48,24 @@ pub fn App() -> impl IntoView {
 
         // content for this welcome page
         <Router>
-            <main>
-                <Routes fallback=|| "Page not found.".into_view()>
-                    <Route path=StaticSegment("") view=HomePage/>
-                </Routes>
-            </main>
+            <SidenavWrapper model=sidebar.desktop()>
+                <Sidebar model=sidebar/>
+                <SidenavInset>
+                    <header class="flex items-center h-12 px-4 border-b">
+                        <SidebarMobileSheet model=sidebar/>
+                        <div class="hidden md:flex">
+                            <SidenavTrigger>
+                                <PanelLeft/>
+                            </SidenavTrigger>
+                        </div>
+                    </header>
+                    <main class="p-4">
+                        <Routes fallback=|| "Page not found.".into_view()>
+                            <Route path=StaticSegment("") view=HomePage/>
+                        </Routes>
+                    </main>
+                </SidenavInset>
+            </SidenavWrapper>
         </Router>
     }
 }

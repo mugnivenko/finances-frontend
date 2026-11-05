@@ -21,6 +21,14 @@
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  --sidenav-width: 16rem;
+  --sidenav-width-icon: 3rem;
+  --sidenav: oklch(0.985 0 0);
+  --sidenav-foreground: oklch(0.145 0 0);
+  --sidenav-accent: oklch(0.97 0 0);
+  --sidenav-accent-foreground: oklch(0.205 0 0);
+  --sidenav-border: oklch(0.922 0 0);
+  --sidenav-ring: oklch(0.708 0 0);
 }
 
 .dark {
@@ -42,6 +50,12 @@
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --sidenav: oklch(0.205 0 0);
+  --sidenav-foreground: oklch(0.985 0 0);
+  --sidenav-accent: oklch(0.269 0 0);
+  --sidenav-accent-foreground: oklch(0.985 0 0);
+  --sidenav-border: oklch(1 0 0 / 10%);
+  --sidenav-ring: oklch(0.556 0 0);
 }
 
 @theme inline {
@@ -64,6 +78,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sidenav: var(--sidenav);
+  --color-sidenav-foreground: var(--sidenav-foreground);
+  --color-sidenav-accent: var(--sidenav-accent);
+  --color-sidenav-accent-foreground: var(--sidenav-accent-foreground);
+  --color-sidenav-border: var(--sidenav-border);
+  --color-sidenav-ring: var(--sidenav-ring);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

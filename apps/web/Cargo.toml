@@ -21,6 +21,7 @@ wasm-bindgen = { version = "0.2.106", optional = true }
 tw_merge.workspace = true
 icons.workspace = true
 leptos_ui.workspace = true
+strum = { version = "0.28.0", features = ["derive"] }
 
 [features]
 hydrate = [
