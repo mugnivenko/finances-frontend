@@ -1,3 +1,5 @@
+#![expect(clippy::must_use_candidate, reason = "Leptos #[component] drops #[must_use]")]
+
 use leptos::prelude::*;
 use leptos_meta::{MetaTags, Stylesheet, Title, provide_meta_context};
 use leptos_router::{
@@ -5,6 +7,9 @@ use leptos_router::{
     components::{Route, Router, Routes},
 };
 
+use crate::shared::ui::Button;
+
+#[must_use]
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
         <!DOCTYPE html>
@@ -56,6 +61,6 @@ fn HomePage() -> impl IntoView {
 
     view! {
         <h1>"Welcome to Leptos!"</h1>
-        <button on:click=on_click>"Click Me: " {count}</button>
+        <Button on:click=on_click>"Click Me: " {count}</Button>
     }
 }

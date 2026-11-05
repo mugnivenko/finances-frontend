@@ -2,6 +2,13 @@
 	"name": "Rust",
 	"image": "mcr.microsoft.com/devcontainers/rust:2-1-trixie",
 
+	"features": {
+		"ghcr.io/devcontainers/features/node:2": {
+			"version": "latest",
+			"pnpmVersion": "latest"
+		}
+	},
+
 	"appPort": [8080, 3001],
 
 	"mounts": [
