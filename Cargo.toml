@@ -8,6 +8,8 @@ edition = "2024"
 
 [workspace.dependencies]
 domain = { path = "libs/domain" }
+forms = { path = "libs/forms" }
+leptos = "0.8.0"
 tw_merge = { version = "0.1.22", features = ["variant"] }
 icons = { version = "0.19.0", features = ["leptos"] }
 leptos_ui = "0.3.22"

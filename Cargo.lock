@@ -485,6 +485,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "forms"
+version = "0.1.0"
+dependencies = [
+ "any_spawner",
+ "forms_macros",
+ "leptos",
+ "tokio",
+]
+
+[[package]]
+name = "forms_macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "frontend"
 version = "0.1.0"
 dependencies = [
@@ -497,6 +516,7 @@ dependencies = [
  "leptos_meta",
  "leptos_router",
  "leptos_ui",
+ "reactive_stores",
  "strum",
  "tokio",
  "tw_merge",

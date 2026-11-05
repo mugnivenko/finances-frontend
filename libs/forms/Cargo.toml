@@ -1,0 +1,15 @@
+[package]
+name = "forms"
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+forms_macros = { path = "../forms_macros" }
+leptos.workspace = true
+
+[dev-dependencies]
+any_spawner = { version = "0.3", features = ["tokio"] }
+tokio = { version = "1", features = ["macros", "rt"] }
