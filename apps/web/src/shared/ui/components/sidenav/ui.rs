@@ -3,10 +3,11 @@
     reason = "tw_merge's TwVariant derive implements Clone by hand on Copy enums"
 )]
 
+use keyboard_types::{Code, Modifiers};
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use leptos::web_sys::HtmlElement;
+use leptos::web_sys::{HtmlElement, KeyboardEvent};
 use leptos_router::hooks::use_location;
 use leptos_ui::variants;
 
@@ -51,6 +52,15 @@ pub use components::*;
 /*                     ✨ FUNCTIONS ✨                        */
 /* ========================================================== */
 
+fn held_modifiers(event: &KeyboardEvent) -> Modifiers {
+    let mut modifiers = Modifiers::empty();
+    modifiers.set(Modifiers::CONTROL, event.ctrl_key());
+    modifiers.set(Modifiers::META, event.meta_key());
+    modifiers.set(Modifiers::SHIFT, event.shift_key());
+    modifiers.set(Modifiers::ALT, event.alt_key());
+    modifiers
+}
+
 fn is_typing() -> bool {
     let Some(element) = document().active_element() else {
         return false;
@@ -76,13 +86,9 @@ pub fn SidenavWrapper(model: SidenavViewModel, #[prop(into, optional)] class: St
             return;
         }
 
-        let code = event.code();
         let key = KeyPress {
-            code: &code,
-            ctrl: event.ctrl_key(),
-            meta: event.meta_key(),
-            shift: event.shift_key(),
-            alt: event.alt_key(),
+            code: event.code().parse().unwrap_or(Code::Unidentified),
+            modifiers: held_modifiers(&event),
         };
 
         if model.handle_key(&key) {

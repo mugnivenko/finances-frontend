@@ -5,9 +5,11 @@ use super::AppRoute;
 
 use crate::shared::lib::Navigator;
 
+type NavigateFn = Box<dyn Fn(&str, NavigateOptions)>;
+
 #[derive(Clone, Copy)]
 pub struct RouterNavigator {
-    navigate: StoredValue<Box<dyn Fn(&str, NavigateOptions)>, LocalStorage>,
+    navigate: StoredValue<NavigateFn, LocalStorage>,
 }
 
 impl RouterNavigator {
@@ -29,6 +31,6 @@ impl Default for RouterNavigator {
 impl Navigator for RouterNavigator {
     fn navigate(self, route: AppRoute) {
         self.navigate
-            .with_value(|navigate| navigate(route.path(), NavigateOptions::default()));
+            .with_value(|navigate| navigate(&route.path(), NavigateOptions::default()));
     }
 }

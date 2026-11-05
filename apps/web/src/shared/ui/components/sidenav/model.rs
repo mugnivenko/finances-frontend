@@ -1,13 +1,9 @@
+use keyboard_types::{Code, Modifiers};
 use leptos::prelude::*;
 
-const TOGGLE_CODE: &str = "KeyB";
-
-pub struct KeyPress<'a> {
-    pub code: &'a str,
-    pub ctrl: bool,
-    pub meta: bool,
-    pub shift: bool,
-    pub alt: bool,
+pub struct KeyPress {
+    pub code: Code,
+    pub modifiers: Modifiers,
 }
 
 #[derive(Clone, Copy)]
@@ -32,15 +28,18 @@ impl SidenavViewModel {
     }
 
     pub fn toggle(self) {
-        self.open.update(|v| *v = !*v);
+        self.open.update(|open| *open = !*open);
     }
 
+    #[must_use]
     pub fn handle_key(self, key: &KeyPress) -> bool {
-        let is_shortcut = (key.ctrl || key.meta) && !key.shift && !key.alt && key.code == TOGGLE_CODE;
-        if is_shortcut {
-            self.toggle();
+        match key.code {
+            Code::KeyB if key.modifiers == Modifiers::CONTROL || key.modifiers == Modifiers::META => {
+                self.toggle();
+                true
+            }
+            _ => false,
         }
-        is_shortcut
     }
 }
 
@@ -54,21 +53,14 @@ impl Default for SidenavViewModel {
 mod tests {
     use super::*;
 
-    fn ctrl(code: &str) -> KeyPress<'_> {
-        KeyPress {
-            code,
-            ctrl: true,
-            meta: false,
-            shift: false,
-            alt: false,
-        }
-    }
-
     #[test]
     fn ctrl_b_toggles() {
         let model = SidenavViewModel::new();
 
-        assert!(model.handle_key(&ctrl("KeyB")));
+        assert!(model.handle_key(&KeyPress {
+            code: Code::KeyB,
+            modifiers: Modifiers::CONTROL,
+        }));
         assert!(!model.is_open_untracked());
     }
 
@@ -77,8 +69,8 @@ mod tests {
         let model = SidenavViewModel::new();
 
         assert!(!model.handle_key(&KeyPress {
-            shift: true,
-            ..ctrl("KeyB")
+            code: Code::KeyB,
+            modifiers: Modifiers::CONTROL | Modifiers::SHIFT,
         }));
         assert!(model.is_open_untracked());
     }

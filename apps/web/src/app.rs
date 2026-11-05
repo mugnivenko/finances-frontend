@@ -9,8 +9,13 @@ use leptos_router::{
 
 use icons::PanelLeft;
 
-use crate::shared::ui::{Button, SidenavInset, SidenavTrigger, SidenavWrapper};
+use crate::pages::accounts::list::AccountsPage;
+use crate::pages::accounts::new::NewAccountPage;
+
 use crate::widgets::sidebar::{Sidebar, SidebarMobileSheet, SidebarViewModel};
+
+use crate::shared::model::AppRoute;
+use crate::shared::ui::{Button, SidenavInset, SidenavTrigger, SidenavWrapper};
 
 #[must_use]
 pub fn shell(options: LeptosOptions) -> impl IntoView {
@@ -62,6 +67,8 @@ pub fn App() -> impl IntoView {
                     <main class="p-4">
                         <Routes fallback=|| "Page not found.".into_view()>
                             <Route path=StaticSegment("") view=HomePage/>
+                            <Route path=AppRoute::Accounts view=AccountsPage/>
+                            <Route path=AppRoute::NewAccount view=NewAccountPage/>
                         </Routes>
                     </main>
                 </SidenavInset>
