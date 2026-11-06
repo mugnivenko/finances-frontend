@@ -26,6 +26,9 @@ pub trait FieldState {
     fn pending(&self) -> bool;
 
     #[must_use]
+    fn submitting(&self) -> bool;
+
+    #[must_use]
     fn touched(&self) -> bool;
 
     #[must_use]
@@ -34,18 +37,4 @@ pub trait FieldState {
     fn mark_as_touched(&self);
 
     fn reset(&self, value: Option<Self::Value>);
-
-    fn submit(&self, action: impl FnOnce(Self::Value)) -> bool
-    where
-        Self: Sized,
-    {
-        self.mark_as_touched();
-
-        if self.invalid() {
-            return false;
-        }
-
-        action(self.value());
-        true
-    }
 }

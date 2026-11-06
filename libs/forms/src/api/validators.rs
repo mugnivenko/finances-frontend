@@ -4,6 +4,7 @@ pub enum ValidationError {
     MinLength(usize),
     MaxLength(usize),
     Custom(&'static str),
+    Server(String),
 }
 
 pub type Validator<T> = Box<dyn Fn(&T) -> Option<ValidationError> + Send + Sync>;

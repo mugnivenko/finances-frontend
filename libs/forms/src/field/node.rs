@@ -1,6 +1,9 @@
+use std::future::Future;
+
 use super::deep_signal::DeepSignal;
 use super::state::FieldNodeState;
 use super::structure::{AnyFieldNode, FieldNodeStructure};
+use super::submit::FieldSubmitState;
 use super::validation::ValidationState;
 use crate::{AsyncValidator, FieldState, ValidationError, ValidationStatus, Validator};
 
@@ -8,6 +11,7 @@ pub struct FieldNode<T: Send + Sync + 'static> {
     structure: FieldNodeStructure<T>,
     node_state: FieldNodeState,
     validation_state: ValidationState,
+    submit_state: FieldSubmitState<T>,
 }
 
 impl<T: Send + Sync + 'static> Clone for FieldNode<T> {
@@ -20,10 +24,13 @@ impl<T: Send + Sync + 'static> Copy for FieldNode<T> {}
 
 impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
     fn new(value: DeepSignal<T>, validators: Vec<Validator<T>>, async_validators: Vec<AsyncValidator<T>>) -> Self {
+        let submit_state = FieldSubmitState::new();
+
         Self {
             structure: FieldNodeStructure::new(value),
             node_state: FieldNodeState::new(),
-            validation_state: ValidationState::new(value, validators, async_validators),
+            validation_state: ValidationState::new(value, validators, async_validators, submit_state),
+            submit_state,
         }
     }
 
@@ -54,6 +61,31 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
         self.node_state.mark_as_dirty();
     }
 
+    pub async fn submit<Fut>(self, action: impl FnOnce(T) -> Fut) -> bool
+    where
+        Fut: Future<Output = Result<(), Vec<ValidationError>>>,
+    {
+        FieldState::mark_as_touched(&self);
+        self.submit_state.clear_errors();
+
+        if self.invalid() || self.submitting() {
+            return false;
+        }
+
+        let submitted = self.value();
+        self.submit_state.set_submitting(true);
+        let result = action(submitted.clone()).await;
+        self.submit_state.set_submitting(false);
+
+        match result {
+            Ok(()) => true,
+            Err(errors) => {
+                self.submit_state.set_submission_errors(submitted, errors);
+                false
+            }
+        }
+    }
+
     fn reset_state(self) {
         self.node_state.mark_as_untouched();
         self.node_state.mark_as_pristine();
@@ -75,15 +107,10 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldState for FieldNode<T> {
     fn status(&self) -> ValidationStatus {
         self.structure.reduce_children(
             self.validation_state.self_status(),
-            |child, status| {
-                let child_status = child.status();
-                if status == ValidationStatus::Invalid || child_status == ValidationStatus::Invalid {
-                    ValidationStatus::Invalid
-                } else if status == ValidationStatus::Unknown || child_status == ValidationStatus::Unknown {
-                    ValidationStatus::Unknown
-                } else {
-                    ValidationStatus::Valid
-                }
+            |child, status| match (status, child.status()) {
+                (ValidationStatus::Invalid, _) | (_, ValidationStatus::Invalid) => ValidationStatus::Invalid,
+                (ValidationStatus::Unknown, _) | (_, ValidationStatus::Unknown) => ValidationStatus::Unknown,
+                (ValidationStatus::Valid, ValidationStatus::Valid) => ValidationStatus::Valid,
             },
             |status| *status == ValidationStatus::Invalid,
         )
@@ -95,6 +122,10 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldState for FieldNode<T> {
             |child, pending| pending || child.pending(),
             |pending| *pending,
         )
+    }
+
+    fn submitting(&self) -> bool {
+        self.submit_state.submitting()
     }
 
     fn touched(&self) -> bool {
@@ -155,7 +186,7 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> AnyFieldNode for FieldNode<T>
 #[cfg(test)]
 mod tests {
     use super::FieldNode;
-    use crate::{FieldState, required};
+    use crate::{FieldState, ValidationError, required};
 
     #[derive(Clone, Default, PartialEq)]
     struct Account {
@@ -241,23 +272,55 @@ mod tests {
         assert!(account.dirty());
     }
 
-    #[test]
-    fn invalid_submit_marks_touched_and_skips_action() {
+    #[tokio::test]
+    async fn invalid_submit_marks_touched_and_skips_action() {
         let (account, name) = account_with_name();
         let mut submitted = false;
 
-        assert!(!account.submit(|_| submitted = true));
+        let accepted = account
+            .submit(|_| {
+                submitted = true;
+                async { Ok(()) }
+            })
+            .await;
+
+        assert!(!accepted);
         assert!(!submitted);
         assert!(name.touched());
     }
 
-    #[test]
-    fn valid_submit_passes_value_to_action() {
+    #[tokio::test]
+    async fn valid_submit_passes_value_to_action() {
         let (account, name) = account_with_name();
         name.set("Cash".to_owned());
         let mut submitted = None;
 
-        assert!(account.submit(|value| submitted = Some(value.name)));
+        let accepted = account
+            .submit(|value| {
+                submitted = Some(value.name);
+                async { Ok(()) }
+            })
+            .await;
+
+        assert!(accepted);
         assert_eq!(submitted.as_deref(), Some("Cash"));
+        assert!(!account.submitting());
+    }
+
+    #[tokio::test]
+    async fn submission_errors_make_form_invalid_until_edited() {
+        let (account, name) = account_with_name();
+        name.set("Cash".to_owned());
+
+        let accepted = account
+            .submit(|_| async { Err(vec![ValidationError::Server("taken".to_owned())]) })
+            .await;
+
+        assert!(!accepted);
+        assert!(account.invalid());
+        assert_eq!(account.errors(), vec![ValidationError::Server("taken".to_owned())]);
+
+        name.set("Card".to_owned());
+        assert!(account.valid());
     }
 }
