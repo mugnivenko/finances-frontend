@@ -1,4 +1,5 @@
 mod navigator;
+mod notifier;
 mod routes;
 
 pub use navigator::RouterNavigator;

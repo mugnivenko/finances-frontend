@@ -10,6 +10,8 @@ workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+domain.workspace = true
+forms.workspace = true
 leptos.workspace = true
 leptos_router = { version = "0.8.0" }
 axum = { version = "0.8.0", optional = true }
@@ -24,6 +26,13 @@ leptos_ui.workspace = true
 strum = { version = "0.28.0", features = ["derive"] }
 keyboard-types = "0.8.3"
 reactive_stores = "0.4.4"
+orpc-client = "1.1.0"
+serde = { version = "1", features = ["derive"] }
+derive-where.workspace = true
+
+[dev-dependencies]
+any_spawner = { version = "0.3", features = ["tokio"] }
+tokio = { version = "1", features = ["macros", "rt"] }
 
 [features]
 hydrate = [

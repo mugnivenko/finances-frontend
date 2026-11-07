@@ -52,9 +52,11 @@ impl Default for SidenavViewModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shared::lib::testing::owner;
 
     #[test]
     fn ctrl_b_toggles() {
+        let _owner = owner();
         let model = SidenavViewModel::new();
 
         assert!(model.handle_key(&KeyPress {
@@ -66,6 +68,7 @@ mod tests {
 
     #[test]
     fn ctrl_shift_b_is_ignored() {
+        let _owner = owner();
         let model = SidenavViewModel::new();
 
         assert!(!model.handle_key(&KeyPress {

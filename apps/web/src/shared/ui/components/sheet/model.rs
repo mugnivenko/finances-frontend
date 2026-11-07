@@ -65,9 +65,11 @@ impl Default for SheetViewModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shared::lib::testing::owner;
 
     #[test]
     fn starts_closed() {
+        let _owner = owner();
         let model = SheetViewModel::default();
 
         assert!(!model.is_open_untracked());
@@ -75,6 +77,7 @@ mod tests {
 
     #[test]
     fn open_and_close() {
+        let _owner = owner();
         let model = SheetViewModel::default();
 
         model.open();
@@ -86,6 +89,7 @@ mod tests {
 
     #[test]
     fn shows_close_button_by_default() {
+        let _owner = owner();
         let model = SheetViewModel::default();
 
         assert!(!model.hides_close_button());
@@ -93,6 +97,7 @@ mod tests {
 
     #[test]
     fn hides_close_button_when_hidden() {
+        let _owner = owner();
         let model = SheetViewModel::new(SheetOptions {
             close_button: CloseButton::Hidden,
         });

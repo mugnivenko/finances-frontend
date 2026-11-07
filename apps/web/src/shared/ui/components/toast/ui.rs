@@ -3,7 +3,7 @@
     reason = "tw_merge's TwVariant derive implements Clone by hand on Copy enums"
 )]
 
-use icons::{Check, Info, LoaderCircle, TriangleAlert, X};
+use icons::{Check, CircleAlert, Info, LoaderCircle, TriangleAlert, X};
 use leptos::ev::{MouseEvent, PointerEvent};
 use leptos::prelude::*;
 use leptos_ui::variants;
@@ -22,7 +22,7 @@ mod components {
     clx! {ToastHeader, div, "flex items-center gap-2"}
     clx! {ToastTitleText, h3, "font-semibold text-base leading-[1.4] flex-1"}
     clx! {ToastDescriptionText, p, "text-sm leading-[1.5] opacity-90 mt-1"}
-    clx! {ToastCloseButton, button, "w-5 h-5 flex items-center justify-center border-none bg-transparent text-muted-foreground cursor-pointer transition-colors duration-150 shrink-0 p-0 ml-auto hover:text-foreground"}
+    clx! {ToastCloseButton, button, "w-5 h-5 flex items-center justify-center border-none bg-transparent text-current opacity-70 cursor-pointer transition-opacity duration-150 shrink-0 p-0 ml-auto hover:opacity-100"}
     clx! {ToastProgressTrack, div, "absolute bottom-0 inset-x-0 h-[3px] bg-black/10 overflow-hidden rounded-b-lg"}
     void! {ToastProgressBar, div, "h-full w-full bg-current opacity-30 origin-left scale-x-(--progress) transition-[scale] duration-100 ease-linear"}
 }
@@ -33,10 +33,10 @@ variants! {
         variants: {
             variant: {
                 Default: "bg-background text-foreground border-border",
-                Success: "bg-success-light text-success-dark border-success",
-                Error: "bg-destructive-light text-destructive-dark border-destructive",
-                Warning: "bg-warning-light text-warning-dark border-warning",
-                Info: "bg-info-light text-info-dark border-info",
+                Success: "bg-success text-success-foreground border-success",
+                Error: "bg-destructive text-destructive-foreground border-destructive",
+                Warning: "bg-warning text-warning-foreground border-warning",
+                Info: "bg-info text-info-foreground border-info",
                 Loading: "bg-background text-foreground border-border",
             },
             size: {
@@ -163,7 +163,7 @@ fn ToastClose(toast: ToastViewModel) -> impl IntoView {
 
     view! {
         <Show when=closable>
-            <ToastCloseButton attr:data-close-button="true" attr:aria-label="Close toast" attr:type="button" on:click=dismiss>
+            <ToastCloseButton attr:data-close-button="true" attr:aria-label="Close toast" attr:r#type="button" on:click=dismiss>
                 <X />
             </ToastCloseButton>
         </Show>
@@ -183,7 +183,7 @@ fn toast_icon(variant: ToastType) -> AnyView {
     match variant {
         ToastType::Default => ().into_any(),
         ToastType::Success => view! { <Check /> }.into_any(),
-        ToastType::Error => view! { <X /> }.into_any(),
+        ToastType::Error => view! { <CircleAlert /> }.into_any(),
         ToastType::Warning => view! { <TriangleAlert /> }.into_any(),
         ToastType::Info => view! { <Info /> }.into_any(),
         ToastType::Loading => view! { <LoaderCircle class="animate-spin" /> }.into_any(),
