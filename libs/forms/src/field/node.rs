@@ -1,8 +1,10 @@
 use std::future::Future;
 
 use derive_where::derive_where;
+use leptos::prelude::*;
 
 use super::deep_signal::DeepSignal;
+use super::metadata::FieldMetadata;
 use super::state::FieldNodeState;
 use super::structure::{AnyFieldNode, FieldNodeStructure};
 use super::submit::FieldSubmitState;
@@ -15,10 +17,16 @@ pub struct FieldNode<T: Send + Sync + 'static> {
     node_state: FieldNodeState,
     validation_state: ValidationState,
     submit_state: FieldSubmitState<T>,
+    metadata: StoredValue<FieldMetadata>,
 }
 
 impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
-    fn new(value: DeepSignal<T>, validators: Vec<Validator<T>>, async_validators: Vec<AsyncValidator<T>>) -> Self {
+    fn new(
+        metadata: FieldMetadata,
+        value: DeepSignal<T>,
+        validators: Vec<Validator<T>>,
+        async_validators: Vec<AsyncValidator<T>>,
+    ) -> Self {
         let submit_state = FieldSubmitState::new();
 
         Self {
@@ -26,29 +34,43 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
             node_state: FieldNodeState::new(),
             validation_state: ValidationState::new(value, validators, async_validators, submit_state),
             submit_state,
+            metadata: StoredValue::new(metadata),
         }
     }
 
     #[must_use]
-    pub fn root(initial: T, validators: Vec<Validator<T>>, async_validators: Vec<AsyncValidator<T>>) -> Self {
-        Self::new(DeepSignal::root(initial), validators, async_validators)
+    pub fn root(name: &str, initial: T, validators: Vec<Validator<T>>, async_validators: Vec<AsyncValidator<T>>) -> Self {
+        Self::new(FieldMetadata::root(name), DeepSignal::root(initial), validators, async_validators)
     }
 
     #[must_use]
     pub fn child<Parent: Clone + PartialEq + Send + Sync + 'static>(
         parent: FieldNode<Parent>,
+        key: &str,
+        label: &str,
         get: impl Fn(&Parent) -> T + Send + Sync + 'static,
         set: impl Fn(&mut Parent, T) + Send + Sync + 'static,
         validators: Vec<Validator<T>>,
         async_validators: Vec<AsyncValidator<T>>,
     ) -> Self {
         let node = Self::new(
+            FieldMetadata::child(&parent.name(), key, label),
             DeepSignal::project(parent.structure.value(), get, set),
             validators,
             async_validators,
         );
         parent.structure.add_child(node);
         node
+    }
+
+    #[must_use]
+    pub fn name(self) -> String {
+        self.metadata.with_value(|metadata| metadata.name.clone())
+    }
+
+    #[must_use]
+    pub fn label(self) -> String {
+        self.metadata.with_value(|metadata| metadata.label.clone())
     }
 
     pub fn set(self, value: T) {
@@ -189,9 +211,11 @@ mod tests {
     }
 
     fn account_with_name() -> (FieldNode<Account>, FieldNode<String>) {
-        let account = FieldNode::root(Account::default(), Vec::new(), Vec::new());
+        let account = FieldNode::root("account", Account::default(), Vec::new(), Vec::new());
         let name = FieldNode::child(
             account,
+            "name",
+            "Name",
             |model: &Account| model.name.clone(),
             |model: &mut Account, name| model.name = name,
             vec![required()],
@@ -202,7 +226,7 @@ mod tests {
 
     #[test]
     fn invalid_until_required_value_is_set() {
-        let field = FieldNode::root(String::new(), vec![required()], Vec::new());
+        let field = FieldNode::root("name", String::new(), vec![required()], Vec::new());
         assert!(field.invalid());
 
         field.set("Cash".to_owned());
@@ -211,7 +235,7 @@ mod tests {
 
     #[test]
     fn set_marks_dirty() {
-        let field = FieldNode::root(String::new(), Vec::new(), Vec::new());
+        let field = FieldNode::root("name", String::new(), Vec::new(), Vec::new());
 
         field.set("Cash".to_owned());
 
@@ -220,7 +244,7 @@ mod tests {
 
     #[test]
     fn reset_sets_value_and_clears_state() {
-        let field = FieldNode::root("Cash".to_owned(), Vec::new(), Vec::new());
+        let field = FieldNode::root("name", "Cash".to_owned(), Vec::new(), Vec::new());
         field.set("Card".to_owned());
         field.mark_as_touched();
 

@@ -1,6 +1,8 @@
 use crate::FieldNode;
 
 pub trait Form: Clone + PartialEq + Send + Sync + 'static {
+    const NAME: &'static str;
+
     type Fields: Copy;
 
     #[must_use]
@@ -9,5 +11,5 @@ pub trait Form: Clone + PartialEq + Send + Sync + 'static {
 
 #[must_use]
 pub fn form<Model: Form>(initial: Model) -> Model::Fields {
-    Model::fields(FieldNode::root(initial, Vec::new(), Vec::new()))
+    Model::fields(FieldNode::root(Model::NAME, initial, Vec::new(), Vec::new()))
 }

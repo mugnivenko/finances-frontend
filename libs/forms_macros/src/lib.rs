@@ -1,5 +1,6 @@
 mod field;
 
+use heck::ToSnakeCase;
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::{format_ident, quote};
@@ -25,6 +26,7 @@ fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
     let model = &input.ident;
     let vis = &input.vis;
     let form = format_ident!("{model}Form");
+    let form_name = model.to_string().to_snake_case();
 
     let fields = struct_fields.named.iter().map(FormField::parse).collect::<syn::Result<Vec<_>>>()?;
     let names: Vec<_> = fields.iter().map(|field| field.name).collect();
@@ -40,6 +42,8 @@ fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
         }
 
         impl ::forms::Form for #model {
+            const NAME: &'static str = #form_name;
+
             type Fields = #form;
 
             fn fields(node: ::forms::FieldNode<Self>) -> #form {

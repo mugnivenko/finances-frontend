@@ -10,6 +10,7 @@ workspace = true
 proc-macro = true
 
 [dependencies]
+heck = "0.5"
 proc-macro2 = "1"
 quote = "1"
 syn = "2"

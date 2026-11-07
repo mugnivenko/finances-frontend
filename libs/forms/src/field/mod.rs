@@ -1,4 +1,5 @@
 mod deep_signal;
+mod metadata;
 mod node;
 mod state;
 mod structure;

@@ -10,8 +10,19 @@ struct Address {
 struct Account {
     #[validate(required, max_length = 5)]
     name: String,
+    #[form(label = "Account type")]
+    account_type: String,
     #[form(nested)]
     address: Address,
+}
+
+#[test]
+fn name_is_path_and_label_defaults_to_title_case() {
+    let account = form(Account::default());
+
+    assert_eq!(account.address.city.name(), "account.address.city");
+    assert_eq!(account.address.city.label(), "City");
+    assert_eq!(account.account_type.label(), "Account type");
 }
 
 #[test]
@@ -40,6 +51,7 @@ fn nested_write_updates_root_value() {
             address: Address {
                 city: "Riga".to_owned(),
             },
+            ..Account::default()
         }
     );
 }
@@ -53,6 +65,7 @@ fn root_reset_updates_children() {
         address: Address {
             city: "Oslo".to_owned(),
         },
+        ..Account::default()
     }));
 
     assert_eq!(account.address.city.value(), "Oslo");

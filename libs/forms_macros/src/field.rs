@@ -1,12 +1,14 @@
+use heck::ToTitleCase;
 use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{Error, Expr, Field, Ident, Path, Type, Visibility};
+use syn::{Error, Expr, Field, Ident, LitStr, Path, Type, Visibility};
 
 pub struct FormField<'a> {
     pub vis: &'a Visibility,
     pub name: &'a Ident,
     ty: &'a Type,
     nested: bool,
+    label: String,
     validators: Vec<TokenStream>,
     async_validators: Vec<TokenStream>,
 }
@@ -18,6 +20,7 @@ impl<'a> FormField<'a> {
             .as_ref()
             .ok_or_else(|| Error::new_spanned(field, "Form requires named fields"))?;
         let mut nested = false;
+        let mut label = name.to_string().to_title_case();
         let mut validators = Vec::new();
         let mut async_validators = Vec::new();
 
@@ -26,6 +29,10 @@ impl<'a> FormField<'a> {
                 attr.parse_nested_meta(|meta| {
                     if meta.path.is_ident("nested") {
                         nested = true;
+                        return Ok(());
+                    }
+                    if meta.path.is_ident("label") {
+                        label = meta.value()?.parse::<LitStr>()?.value();
                         return Ok(());
                     }
                     Err(meta.error("unknown form attribute"))
@@ -70,6 +77,7 @@ impl<'a> FormField<'a> {
             name,
             ty: &field.ty,
             nested,
+            label,
             validators,
             async_validators,
         })
@@ -87,11 +95,15 @@ impl<'a> FormField<'a> {
 
     pub fn constructor(&self, model: &Ident) -> TokenStream {
         let name = self.name;
+        let key = name.to_string();
+        let label = &self.label;
         let validators = &self.validators;
         let async_validators = &self.async_validators;
         let child = quote! {
             ::forms::FieldNode::child(
                 node,
+                #key,
+                #label,
                 |model: &#model| ::std::clone::Clone::clone(&model.#name),
                 |model: &mut #model, value| model.#name = value,
                 ::std::vec![ #( #validators ),* ],
