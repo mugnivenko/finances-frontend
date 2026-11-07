@@ -1,3 +1,4 @@
+use derive_where::derive_where;
 use leptos::prelude::*;
 
 use super::deep_signal::DeepSignal;
@@ -5,18 +6,11 @@ use crate::ValidationError;
 
 type SubmissionErrors<T> = Option<(T, Vec<ValidationError>)>;
 
+#[derive_where(Clone, Copy)]
 pub struct FieldSubmitState<T: Send + Sync + 'static> {
     submitting: RwSignal<bool>,
     submission_errors: RwSignal<SubmissionErrors<T>>,
 }
-
-impl<T: Send + Sync + 'static> Clone for FieldSubmitState<T> {
-    fn clone(&self) -> Self {
-        *self
-    }
-}
-
-impl<T: Send + Sync + 'static> Copy for FieldSubmitState<T> {}
 
 impl<T: Clone + PartialEq + Send + Sync + 'static> FieldSubmitState<T> {
     #[must_use]

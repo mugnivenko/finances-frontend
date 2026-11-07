@@ -1,5 +1,7 @@
 use std::future::Future;
 
+use derive_where::derive_where;
+
 use super::deep_signal::DeepSignal;
 use super::state::FieldNodeState;
 use super::structure::{AnyFieldNode, FieldNodeStructure};
@@ -7,20 +9,13 @@ use super::submit::FieldSubmitState;
 use super::validation::ValidationState;
 use crate::{AsyncValidator, FieldState, ValidationError, ValidationStatus, Validator};
 
+#[derive_where(Clone, Copy)]
 pub struct FieldNode<T: Send + Sync + 'static> {
     structure: FieldNodeStructure<T>,
     node_state: FieldNodeState,
     validation_state: ValidationState,
     submit_state: FieldSubmitState<T>,
 }
-
-impl<T: Send + Sync + 'static> Clone for FieldNode<T> {
-    fn clone(&self) -> Self {
-        *self
-    }
-}
-
-impl<T: Send + Sync + 'static> Copy for FieldNode<T> {}
 
 impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
     fn new(value: DeepSignal<T>, validators: Vec<Validator<T>>, async_validators: Vec<AsyncValidator<T>>) -> Self {

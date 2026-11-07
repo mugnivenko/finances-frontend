@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use derive_where::derive_where;
 use leptos::prelude::*;
 
 use super::deep_signal::DeepSignal;
@@ -14,18 +15,11 @@ pub trait AnyFieldNode: Send + Sync {
     fn reset_state(&self);
 }
 
+#[derive_where(Clone, Copy)]
 pub struct FieldNodeStructure<T: Send + Sync + 'static> {
     value: DeepSignal<T>,
     children: StoredValue<Vec<Arc<dyn AnyFieldNode>>>,
 }
-
-impl<T: Send + Sync + 'static> Clone for FieldNodeStructure<T> {
-    fn clone(&self) -> Self {
-        *self
-    }
-}
-
-impl<T: Send + Sync + 'static> Copy for FieldNodeStructure<T> {}
 
 impl<T: Send + Sync + 'static> FieldNodeStructure<T> {
     #[must_use]

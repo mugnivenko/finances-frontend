@@ -1,21 +1,15 @@
 use std::sync::Arc;
 
+use derive_where::derive_where;
 use leptos::prelude::*;
 
 type Write<T> = Arc<dyn Fn(T) + Send + Sync>;
 
+#[derive_where(Clone, Copy)]
 pub struct DeepSignal<T: Send + Sync + 'static> {
     read: Memo<T>,
     write: StoredValue<Write<T>>,
 }
-
-impl<T: Send + Sync + 'static> Clone for DeepSignal<T> {
-    fn clone(&self) -> Self {
-        *self
-    }
-}
-
-impl<T: Send + Sync + 'static> Copy for DeepSignal<T> {}
 
 impl<T: Clone + PartialEq + Send + Sync + 'static> DeepSignal<T> {
     #[must_use]
