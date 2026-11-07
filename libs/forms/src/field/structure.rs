@@ -4,7 +4,7 @@ use derive_where::derive_where;
 use leptos::prelude::*;
 
 use super::deep_signal::DeepSignal;
-use crate::ValidationStatus;
+use crate::{ValidationError, ValidationStatus};
 
 pub trait AnyFieldNode: Send + Sync {
     fn status(&self) -> ValidationStatus;
@@ -13,6 +13,8 @@ pub trait AnyFieldNode: Send + Sync {
     fn dirty(&self) -> bool;
     fn mark_as_touched(&self);
     fn reset_state(&self);
+    fn add_submission_error(&self, error: ValidationError);
+    fn clear_submission_errors(&self);
 }
 
 #[derive_where(Clone, Copy)]

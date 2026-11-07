@@ -1,10 +1,41 @@
+use std::sync::Arc;
+
 use derive_where::derive_where;
 use leptos::prelude::*;
 
 use super::deep_signal::DeepSignal;
+use super::node::FieldNode;
+use super::structure::AnyFieldNode;
 use crate::ValidationError;
 
 type SubmissionErrors<T> = Option<(T, Vec<ValidationError>)>;
+
+pub struct SubmissionError {
+    target: Option<Arc<dyn AnyFieldNode>>,
+    error: ValidationError,
+}
+
+impl SubmissionError {
+    #[must_use]
+    pub fn form(error: ValidationError) -> Self {
+        Self { target: None, error }
+    }
+
+    #[must_use]
+    pub fn field<T: Clone + PartialEq + Send + Sync + 'static>(field: FieldNode<T>, error: ValidationError) -> Self {
+        Self {
+            target: Some(Arc::new(field)),
+            error,
+        }
+    }
+
+    pub(crate) fn land(self, submitted: &dyn AnyFieldNode) {
+        match self.target {
+            Some(target) => target.add_submission_error(self.error),
+            None => submitted.add_submission_error(self.error),
+        }
+    }
+}
 
 #[derive_where(Clone, Copy)]
 pub struct FieldSubmitState<T: Send + Sync + 'static> {
@@ -27,22 +58,25 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldSubmitState<T> {
     }
 
     #[must_use]
-    pub fn errors(self, value: DeepSignal<T>) -> Vec<ValidationError> {
+    pub fn submission_errors(self, value: DeepSignal<T>) -> Vec<ValidationError> {
         match self.submission_errors.get() {
             Some((submitted, errors)) if value.with(|current| *current == submitted) => errors,
             _ => Vec::new(),
         }
     }
 
-    pub fn clear_errors(self) {
-        self.submission_errors.set(None);
-    }
-
     pub fn set_submitting(self, submitting: bool) {
         self.submitting.set(submitting);
     }
 
-    pub fn set_submission_errors(self, submitted: T, errors: Vec<ValidationError>) {
-        self.submission_errors.set(Some((submitted, errors)));
+    pub fn add_submission_error(self, submitted: T, error: ValidationError) {
+        self.submission_errors.update(|current| match current {
+            Some((value, errors)) if *value == submitted => errors.push(error),
+            _ => *current = Some((submitted, vec![error])),
+        });
+    }
+
+    pub fn clear_submission_errors(self) {
+        self.submission_errors.set(None);
     }
 }

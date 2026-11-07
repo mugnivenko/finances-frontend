@@ -2,17 +2,31 @@ use leptos::prelude::*;
 
 #[derive(Clone, Copy)]
 pub struct FieldNodeState {
+    name: StoredValue<String>,
+    label: StoredValue<String>,
     self_touched: RwSignal<bool>,
     self_dirty: RwSignal<bool>,
 }
 
 impl FieldNodeState {
     #[must_use]
-    pub fn new() -> Self {
+    pub fn new(name: String, label: String) -> Self {
         Self {
+            name: StoredValue::new(name),
+            label: StoredValue::new(label),
             self_touched: RwSignal::new(false),
             self_dirty: RwSignal::new(false),
         }
+    }
+
+    #[must_use]
+    pub fn name(self) -> String {
+        self.name.get_value()
+    }
+
+    #[must_use]
+    pub fn label(self) -> String {
+        self.label.get_value()
     }
 
     #[must_use]

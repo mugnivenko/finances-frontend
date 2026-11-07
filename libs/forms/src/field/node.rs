@@ -1,15 +1,15 @@
 use std::future::Future;
 
 use derive_where::derive_where;
-use leptos::prelude::*;
 
 use super::deep_signal::DeepSignal;
-use super::metadata::FieldMetadata;
+use super::logic::LogicNode;
+use super::metadata::{FieldMetadataState, MetadataKey};
 use super::state::FieldNodeState;
 use super::structure::{AnyFieldNode, FieldNodeStructure};
-use super::submit::FieldSubmitState;
+use super::submit::{FieldSubmitState, SubmissionError};
 use super::validation::ValidationState;
-use crate::{AsyncValidator, FieldState, ValidationError, ValidationStatus, Validator};
+use crate::{FieldState, ValidationError, ValidationStatus};
 
 #[derive_where(Clone, Copy)]
 pub struct FieldNode<T: Send + Sync + 'static> {
@@ -17,30 +17,26 @@ pub struct FieldNode<T: Send + Sync + 'static> {
     node_state: FieldNodeState,
     validation_state: ValidationState,
     submit_state: FieldSubmitState<T>,
-    metadata: StoredValue<FieldMetadata>,
+    metadata_state: FieldMetadataState,
 }
 
 impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
-    fn new(
-        metadata: FieldMetadata,
-        value: DeepSignal<T>,
-        validators: Vec<Validator<T>>,
-        async_validators: Vec<AsyncValidator<T>>,
-    ) -> Self {
+    fn new(name: String, label: String, value: DeepSignal<T>, logic_node: LogicNode<T>) -> Self {
+        let logic = logic_node.logic;
         let submit_state = FieldSubmitState::new();
 
         Self {
             structure: FieldNodeStructure::new(value),
-            node_state: FieldNodeState::new(),
-            validation_state: ValidationState::new(value, validators, async_validators, submit_state),
+            node_state: FieldNodeState::new(name, label),
+            validation_state: ValidationState::new(value, logic.sync_errors, logic.async_errors, submit_state),
             submit_state,
-            metadata: StoredValue::new(metadata),
+            metadata_state: FieldMetadataState::new(logic.metadata),
         }
     }
 
     #[must_use]
-    pub fn root(name: &str, initial: T, validators: Vec<Validator<T>>, async_validators: Vec<AsyncValidator<T>>) -> Self {
-        Self::new(FieldMetadata::root(name), DeepSignal::root(initial), validators, async_validators)
+    pub fn root(name: &str, initial: T, logic: LogicNode<T>) -> Self {
+        Self::new(name.to_owned(), name.to_owned(), DeepSignal::root(initial), logic)
     }
 
     #[must_use]
@@ -50,27 +46,28 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
         label: &str,
         get: impl Fn(&Parent) -> T + Send + Sync + 'static,
         set: impl Fn(&mut Parent, T) + Send + Sync + 'static,
-        validators: Vec<Validator<T>>,
-        async_validators: Vec<AsyncValidator<T>>,
+        logic: LogicNode<T>,
     ) -> Self {
-        let node = Self::new(
-            FieldMetadata::child(&parent.name(), key, label),
-            DeepSignal::project(parent.structure.value(), get, set),
-            validators,
-            async_validators,
-        );
+        let name = format!("{}.{key}", parent.name());
+        let value = DeepSignal::project(parent.structure.value(), get, set);
+        let node = Self::new(name, label.to_owned(), value, logic);
         parent.structure.add_child(node);
         node
     }
 
     #[must_use]
     pub fn name(self) -> String {
-        self.metadata.with_value(|metadata| metadata.name.clone())
+        self.node_state.name()
     }
 
     #[must_use]
     pub fn label(self) -> String {
-        self.metadata.with_value(|metadata| metadata.label.clone())
+        self.node_state.label()
+    }
+
+    #[must_use]
+    pub fn metadata<Key: MetadataKey>(self) -> Key::Value {
+        self.metadata_state.get::<Key>()
     }
 
     pub fn set(self, value: T) {
@@ -80,27 +77,38 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
 
     pub async fn submit<Fut>(self, action: impl FnOnce(T) -> Fut) -> bool
     where
-        Fut: Future<Output = Result<(), Vec<ValidationError>>>,
+        Fut: Future<Output = Result<(), Vec<SubmissionError>>>,
     {
         FieldState::mark_as_touched(&self);
-        self.submit_state.clear_errors();
+        FieldNode::clear_submission_errors(self);
 
         if self.invalid() || self.submitting() {
             return false;
         }
 
-        let submitted = self.value();
         self.submit_state.set_submitting(true);
-        let result = action(submitted.clone()).await;
+        let result = action(self.value()).await;
         self.submit_state.set_submitting(false);
 
         match result {
             Ok(()) => true,
             Err(errors) => {
-                self.submit_state.set_submission_errors(submitted, errors);
+                for error in errors {
+                    error.land(&self);
+                }
                 false
             }
         }
+    }
+
+    fn add_submission_error(self, error: ValidationError) {
+        self.submit_state
+            .add_submission_error(self.structure.value().get_untracked(), error);
+    }
+
+    fn clear_submission_errors(self) {
+        self.submit_state.clear_submission_errors();
+        self.structure.for_each_child(AnyFieldNode::clear_submission_errors);
     }
 
     fn reset_state(self) {
@@ -198,35 +206,52 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> AnyFieldNode for FieldNode<T>
     fn reset_state(&self) {
         FieldNode::reset_state(*self);
     }
+
+    fn add_submission_error(&self, error: ValidationError) {
+        FieldNode::add_submission_error(*self, error);
+    }
+
+    fn clear_submission_errors(&self) {
+        FieldNode::clear_submission_errors(*self);
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::FieldNode;
-    use crate::{FieldState, ValidationError, required};
+    use crate::{FieldState, LogicNode, LogicNodeBuilder, SubmissionError, ValidationError, required};
 
     #[derive(Clone, Default, PartialEq)]
     struct Account {
         name: String,
     }
 
+    fn no_rules<T: Send + Sync + 'static>() -> LogicNode<T> {
+        LogicNodeBuilder::new().build()
+    }
+
+    fn required_rule() -> LogicNode<String> {
+        let mut logic = LogicNodeBuilder::new();
+        logic.add_sync_error_rule(required());
+        logic.build()
+    }
+
     fn account_with_name() -> (FieldNode<Account>, FieldNode<String>) {
-        let account = FieldNode::root("account", Account::default(), Vec::new(), Vec::new());
+        let account = FieldNode::root("account", Account::default(), no_rules());
         let name = FieldNode::child(
             account,
             "name",
             "Name",
             |model: &Account| model.name.clone(),
             |model: &mut Account, name| model.name = name,
-            vec![required()],
-            Vec::new(),
+            required_rule(),
         );
         (account, name)
     }
 
     #[test]
     fn invalid_until_required_value_is_set() {
-        let field = FieldNode::root("name", String::new(), vec![required()], Vec::new());
+        let field = FieldNode::root("name", String::new(), required_rule());
         assert!(field.invalid());
 
         field.set("Cash".to_owned());
@@ -235,7 +260,7 @@ mod tests {
 
     #[test]
     fn set_marks_dirty() {
-        let field = FieldNode::root("name", String::new(), Vec::new(), Vec::new());
+        let field = FieldNode::root("name", String::new(), no_rules());
 
         field.set("Cash".to_owned());
 
@@ -244,7 +269,7 @@ mod tests {
 
     #[test]
     fn reset_sets_value_and_clears_state() {
-        let field = FieldNode::root("name", "Cash".to_owned(), Vec::new(), Vec::new());
+        let field = FieldNode::root("name", "Cash".to_owned(), no_rules());
         field.set("Card".to_owned());
         field.mark_as_touched();
 
@@ -327,19 +352,35 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn submission_errors_make_form_invalid_until_edited() {
+    async fn form_submission_error_lands_on_submitted_node_until_edited() {
         let (account, name) = account_with_name();
         name.set("Cash".to_owned());
 
         let accepted = account
-            .submit(|_| async { Err(vec![ValidationError::Server("taken".to_owned())]) })
+            .submit(|_| async { Err(vec![SubmissionError::form(ValidationError::Server("down".to_owned()))]) })
             .await;
 
         assert!(!accepted);
-        assert!(account.invalid());
-        assert_eq!(account.errors(), vec![ValidationError::Server("taken".to_owned())]);
+        assert_eq!(account.errors(), vec![ValidationError::Server("down".to_owned())]);
 
         name.set("Card".to_owned());
         assert!(account.valid());
+    }
+
+    #[tokio::test]
+    async fn field_submission_error_lands_on_that_field_until_edited() {
+        let (account, name) = account_with_name();
+        name.set("Cash".to_owned());
+
+        account
+            .submit(|_| async move { Err(vec![SubmissionError::field(name, ValidationError::Server("taken".to_owned()))]) })
+            .await;
+
+        assert_eq!(name.errors(), vec![ValidationError::Server("taken".to_owned())]);
+        assert!(account.errors().is_empty());
+        assert!(account.invalid());
+
+        name.set("Card".to_owned());
+        assert!(name.valid());
     }
 }

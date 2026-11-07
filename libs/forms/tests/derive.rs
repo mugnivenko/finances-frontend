@@ -1,4 +1,4 @@
-use forms::{FieldState, Form, form};
+use forms::{FieldState, Form, MaxLength, Required, form};
 
 #[derive(Form, Clone, Default, Debug, PartialEq)]
 struct Address {
@@ -11,7 +11,7 @@ struct Account {
     #[validate(required, max_length = 5)]
     name: String,
     #[form(label = "Account type")]
-    account_type: String,
+    r#type: String,
     #[form(nested)]
     address: Address,
 }
@@ -22,7 +22,17 @@ fn name_is_path_and_label_defaults_to_title_case() {
 
     assert_eq!(account.address.city.name(), "account.address.city");
     assert_eq!(account.address.city.label(), "City");
-    assert_eq!(account.account_type.label(), "Account type");
+    assert_eq!(account.r#type.name(), "account.type");
+    assert_eq!(account.r#type.label(), "Account type");
+}
+
+#[test]
+fn validators_register_metadata() {
+    let account = form(Account::default());
+
+    assert!(account.name.metadata::<Required>());
+    assert_eq!(account.name.metadata::<MaxLength>(), Some(5));
+    assert!(!account.r#type.metadata::<Required>());
 }
 
 #[test]

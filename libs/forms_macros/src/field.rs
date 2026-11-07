@@ -1,6 +1,7 @@
 use heck::ToTitleCase;
 use proc_macro2::TokenStream;
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::{Error, Expr, Field, Ident, LitStr, Path, Type, Visibility};
 
 pub struct FormField<'a> {
@@ -11,6 +12,7 @@ pub struct FormField<'a> {
     label: String,
     validators: Vec<TokenStream>,
     async_validators: Vec<TokenStream>,
+    metadata: Vec<TokenStream>,
 }
 
 impl<'a> FormField<'a> {
@@ -20,9 +22,10 @@ impl<'a> FormField<'a> {
             .as_ref()
             .ok_or_else(|| Error::new_spanned(field, "Form requires named fields"))?;
         let mut nested = false;
-        let mut label = name.to_string().to_title_case();
+        let mut label = name.unraw().to_string().to_title_case();
         let mut validators = Vec::new();
         let mut async_validators = Vec::new();
+        let mut metadata = Vec::new();
 
         for attr in &field.attrs {
             if attr.path().is_ident("form") {
@@ -41,16 +44,19 @@ impl<'a> FormField<'a> {
                 attr.parse_nested_meta(|meta| {
                     if meta.path.is_ident("required") {
                         validators.push(quote!(::forms::required()));
+                        metadata.push(quote!(add_metadata_rule::<::forms::Required>(true)));
                         return Ok(());
                     }
                     if meta.path.is_ident("min_length") {
                         let limit: Expr = meta.value()?.parse()?;
                         validators.push(quote!(::forms::min_length(#limit)));
+                        metadata.push(quote!(add_metadata_rule::<::forms::MinLength>(::std::option::Option::Some(#limit))));
                         return Ok(());
                     }
                     if meta.path.is_ident("max_length") {
                         let limit: Expr = meta.value()?.parse()?;
                         validators.push(quote!(::forms::max_length(#limit)));
+                        metadata.push(quote!(add_metadata_rule::<::forms::MaxLength>(::std::option::Option::Some(#limit))));
                         return Ok(());
                     }
                     if meta.path.is_ident("custom") {
@@ -80,6 +86,7 @@ impl<'a> FormField<'a> {
             label,
             validators,
             async_validators,
+            metadata,
         })
     }
 
@@ -95,20 +102,27 @@ impl<'a> FormField<'a> {
 
     pub fn constructor(&self, model: &Ident) -> TokenStream {
         let name = self.name;
-        let key = name.to_string();
+        let key = name.unraw().to_string();
         let label = &self.label;
         let validators = &self.validators;
         let async_validators = &self.async_validators;
+        let metadata = &self.metadata;
         let child = quote! {
-            ::forms::FieldNode::child(
-                node,
-                #key,
-                #label,
-                |model: &#model| ::std::clone::Clone::clone(&model.#name),
-                |model: &mut #model, value| model.#name = value,
-                ::std::vec![ #( #validators ),* ],
-                ::std::vec![ #( #async_validators ),* ],
-            )
+            {
+                let mut logic = ::forms::LogicNodeBuilder::new();
+                #( logic.add_sync_error_rule(#validators); )*
+                #( logic.add_async_error_rule(#async_validators); )*
+                #( logic.#metadata; )*
+
+                ::forms::FieldNode::child(
+                    node,
+                    #key,
+                    #label,
+                    |model: &#model| ::std::clone::Clone::clone(&model.#name),
+                    |model: &mut #model, value| model.#name = value,
+                    logic.build(),
+                )
+            }
         };
 
         if self.nested {
