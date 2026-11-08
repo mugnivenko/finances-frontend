@@ -1,7 +1,12 @@
 pub mod breadcrumb;
 pub mod button;
-pub mod form_field;
+pub mod combobox;
+pub mod command;
+pub mod dialog;
+pub mod forms;
 pub mod label;
+pub mod popover;
+pub mod select;
 pub mod sheet;
 pub mod sidenav;
 pub mod sonner;

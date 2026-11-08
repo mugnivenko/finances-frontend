@@ -5,11 +5,11 @@ use super::AppRoute;
 
 use crate::shared::lib::Navigator;
 
-type NavigateFn = Box<dyn Fn(&str, NavigateOptions)>;
+type NavigateFn = Box<dyn Fn(&str, NavigateOptions) + Send + Sync>;
 
 #[derive(Clone, Copy)]
 pub struct RouterNavigator {
-    navigate: StoredValue<NavigateFn, LocalStorage>,
+    navigate: StoredValue<NavigateFn>,
 }
 
 impl RouterNavigator {
@@ -17,7 +17,7 @@ impl RouterNavigator {
     pub fn new() -> Self {
         let navigate = use_navigate();
         Self {
-            navigate: StoredValue::new_local(Box::new(navigate)),
+            navigate: StoredValue::new(Box::new(navigate)),
         }
     }
 }

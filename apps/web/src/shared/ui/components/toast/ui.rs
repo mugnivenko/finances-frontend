@@ -71,7 +71,6 @@ pub fn Toast(
     top: bool,
     positive_only_swipe: bool,
 ) -> impl IntoView {
-    let variant = ToastRootVariant::from(toast.variant());
     let edge = if top { ToastRootSize::Top } else { ToastRootSize::Bottom };
     let lift = if top { 1 } else { -1 };
 
@@ -98,13 +97,14 @@ pub fn Toast(
     };
     let end_swipe = move |event: PointerEvent| toast.end_swipe(event.time_stamp());
 
-    view! {
+    let root = move || {
+        let variant = ToastRootVariant::from(toast.variant());
+
+        view! {
         <ToastRoot
             variant=variant
             size=edge
-            attr:style=style
-            attr:data-name="Toast"
-            attr:data-toast="true"
+            attr:style=style            attr:data-toast="true"
             attr:data-variant=variant_name
             attr:data-offscreen=offscreen
             attr:data-swiping=swiping
@@ -124,7 +124,10 @@ pub fn Toast(
             </ToastContent>
             <ToastProgress />
         </ToastRoot>
-    }
+        }
+    };
+
+    view! { {root} }
 }
 
 #[component]

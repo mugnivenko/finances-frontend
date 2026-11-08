@@ -1,0 +1,48 @@
+@utility select-field {
+  @apply flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-transparent py-1 pr-8 pl-3 text-base shadow-xs transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive;
+  appearance: none;
+
+  @supports (appearance: base-select) {
+    &,
+    &::picker(select) {
+      appearance: base-select;
+    }
+
+    &::picker-icon {
+      display: none;
+    }
+
+    &::picker(select) {
+      margin-block: 0.25rem;
+      padding: 0.25rem;
+      max-height: 300px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    & option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      height: 2rem;
+      padding-inline: 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+    }
+
+    & option:hover,
+    & option:focus-visible {
+      background: var(--accent);
+      color: var(--accent-foreground);
+      outline: none;
+    }
+
+    & option::checkmark {
+      order: 1;
+      margin-left: auto;
+    }
+  }
+}

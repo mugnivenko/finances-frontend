@@ -1,0 +1,11 @@
+@utility popover-content {
+  inset: auto;
+  position-try-fallbacks: flip-block;
+  position-try-order: most-height;
+  position-visibility: anchors-visible;
+  transform-origin: var(--popover-transform-origin);
+  @apply scale-95 -translate-y-0.5 opacity-0
+    transition-[display,overlay,scale,translate,opacity] transition-discrete duration-150 ease-out
+    open:scale-100 open:translate-y-0 open:opacity-100
+    starting:open:scale-95 starting:open:-translate-y-0.5 starting:open:opacity-0;
+}

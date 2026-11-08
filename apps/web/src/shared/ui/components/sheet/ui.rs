@@ -23,7 +23,7 @@ pub use components::*;
 pub fn Sheet(model: SheetViewModel, children: Children, #[prop(optional, into)] class: String) -> impl IntoView {
     view! {
         <Provider value=model>
-            <div data-name="Sheet" class=class>
+            <div class=class>
                 {children()}
             </div>
         </Provider>
@@ -112,16 +112,12 @@ pub fn SheetContent(
     );
 
     view! {
-        <div
-            data-name="SheetBackdrop"
-            class="fixed inset-0 transition-opacity duration-200 z-60 bg-black/50 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 data-[state=open]:opacity-100"
+        <div            class="fixed inset-0 transition-opacity duration-200 z-60 bg-black/50 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 data-[state=open]:opacity-100"
             data-state=state
             on:click=close
         />
 
-        <div
-            data-name="SheetContent"
-            role="dialog"
+        <div            role="dialog"
             aria-modal="true"
             class=content_class
             data-direction=direction.as_ref().to_owned()

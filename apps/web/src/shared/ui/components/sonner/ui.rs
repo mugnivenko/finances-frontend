@@ -57,9 +57,7 @@ pub fn SonnerList(
 
     view! {
         <ol
-            class=merged_class
-            data-name="SonnerList"
-            data-sonner-toaster="true"
+            class=merged_class            data-sonner-toaster="true"
             data-position=position.to_string()
             data-expanded=expanded
             data-direction=direction.to_string()

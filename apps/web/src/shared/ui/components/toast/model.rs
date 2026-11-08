@@ -86,6 +86,11 @@ impl ToastViewModel {
     }
 
     #[must_use]
+    pub fn removed_untracked(self) -> bool {
+        self.removed.get_untracked()
+    }
+
+    #[must_use]
     pub fn mounted(self) -> bool {
         self.mounted.get()
     }

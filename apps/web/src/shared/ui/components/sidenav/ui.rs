@@ -3,15 +3,13 @@
     reason = "tw_merge's TwVariant derive implements Clone by hand on Copy enums"
 )]
 
-use keyboard_types::{Code, Modifiers};
 use leptos::ev;
 use leptos::prelude::*;
-use leptos::wasm_bindgen::JsCast;
-use leptos::web_sys::{HtmlElement, KeyboardEvent};
 use leptos_router::hooks::use_location;
 use leptos_ui::variants;
 
 use super::{KeyPress, SidenavViewModel};
+use crate::shared::lib::{held_modifiers, is_typing, key_code};
 
 mod components {
     use leptos::prelude::*;
@@ -37,8 +35,7 @@ mod components {
     void! {SidenavInput, input,
         "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
         "focus-visible:border-ring focus-visible:ring-ring/50",
-        "focus-visible:ring-2", // TODO. Port tw_merge to Tailwind V4.
-     // "focus-visible:ring-[3px]", // TODO. Port tw_merge to Tailwind V4.
+        "focus-visible:ring-[3px]",
         "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
         "read-only:bg-muted",
         // Specific to Sidenav
@@ -51,26 +48,6 @@ pub use components::*;
 /* ========================================================== */
 /*                     ✨ FUNCTIONS ✨                        */
 /* ========================================================== */
-
-fn held_modifiers(event: &KeyboardEvent) -> Modifiers {
-    let mut modifiers = Modifiers::empty();
-    modifiers.set(Modifiers::CONTROL, event.ctrl_key());
-    modifiers.set(Modifiers::META, event.meta_key());
-    modifiers.set(Modifiers::SHIFT, event.shift_key());
-    modifiers.set(Modifiers::ALT, event.alt_key());
-    modifiers
-}
-
-fn is_typing() -> bool {
-    let Some(element) = document().active_element() else {
-        return false;
-    };
-    let tag_name = element.tag_name();
-    let is_text_input = tag_name.eq_ignore_ascii_case("input") || tag_name.eq_ignore_ascii_case("textarea");
-    let is_content_editable = element.dyn_ref::<HtmlElement>().is_some_and(HtmlElement::is_content_editable);
-
-    is_text_input || is_content_editable
-}
 
 /// Root layout wrapper for the Sidenav system.
 /// Provides `model` to all descendants.
@@ -87,7 +64,7 @@ pub fn SidenavWrapper(model: SidenavViewModel, #[prop(into, optional)] class: St
         }
 
         let key = KeyPress {
-            code: event.code().parse().unwrap_or(Code::Unidentified),
+            code: key_code(&event),
             modifiers: held_modifiers(&event),
         };
 
@@ -103,7 +80,7 @@ pub fn SidenavWrapper(model: SidenavViewModel, #[prop(into, optional)] class: St
     );
 
     view! {
-        <div class=merged_class data-name="SidenavWrapper">
+        <div class=merged_class>
             {children()}
         </div>
     }
@@ -128,7 +105,7 @@ pub fn SidenavLink(children: Children, #[prop(into)] href: String, #[prop(option
     let aria_current = move || if is_active() { "page" } else { "false" };
 
     view! {
-        <a data-name="SidenavLink" class=merged_class href=href aria-current=aria_current>
+        <a class=merged_class href=href aria-current=aria_current>
             {children()}
         </a>
     }
@@ -197,9 +174,7 @@ pub fn Sidenav(
     view! {
         {if data_collapsible == SidenavCollapsible::None {
             view! {
-                <aside
-                    data-name="Sidenav"
-                    class=tw_merge!(
+                <aside                    class=tw_merge!(
                         "flex flex-col h-full bg-sidenav text-sidenav-foreground w-(--sidenav-width)", class
                     )
                 >
@@ -209,16 +184,12 @@ pub fn Sidenav(
                 .into_any()
         } else {
             view! {
-                <aside
-                    data-name="Sidenav"
-                    data-state=state
+                <aside                    data-state=state
                     data-side=data_side.to_string()
                     class="hidden md:block group peer text-sidenav-foreground data-[state=Collapsed]:hidden"
                 >
                     // * SidenavGap: This is what handles the sidenav gap on desktop
-                    <div
-                        data-name="SidenavGap"
-                        class=tw_merge!(
+                    <div                        class=tw_merge!(
                             "relative w-(--sidenav-width) bg-transparent transition-[width] duration-200 ease-linear",
                             "group-data-[collapsible=Offcanvas]:w-0",
                             "group-data-[side=Right]:rotate-180",
@@ -229,9 +200,7 @@ pub fn Sidenav(
                             }
                         )
                     />
-                    <div
-                        data-name="SidenavContainer"
-                        class=tw_merge!(
+                    <div                        class=tw_merge!(
                             "fixed inset-y-0 z-10 hidden h-svh w-(--sidenav-width) transition-[left,right,width] duration-200 ease-linear md:flex",
                             class,
                             match data_side {
@@ -272,9 +241,7 @@ pub fn SidenavTrigger(children: Children) -> impl IntoView {
 
     view! {
         <button
-            on:click=toggle
-            data-name="SidenavTrigger"
-            class="inline-flex gap-2 justify-center items-center -ml-1 text-sm font-medium whitespace-nowrap rounded-md transition-all outline-none disabled:opacity-50 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 aria-invalid:ring-destructive/20 aria-invalid:border-destructive size-7 dark:aria-invalid:ring-destructive/40 dark:hover:bg-accent/50 hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+            on:click=toggle            class="inline-flex gap-2 justify-center items-center -ml-1 text-sm font-medium whitespace-nowrap rounded-md transition-all outline-none disabled:opacity-50 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 aria-invalid:ring-destructive/20 aria-invalid:border-destructive size-7 dark:aria-invalid:ring-destructive/40 dark:hover:bg-accent/50 hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
         >
             {children()}
         </button>
@@ -287,9 +254,7 @@ fn SidenavToggleRail() -> impl IntoView {
     let toggle = move |_| model.toggle();
 
     view! {
-        <button
-            data-name="SidenavToggleRail"
-            aria-label="Toggle Sidenav"
+        <button            aria-label="Toggle Sidenav"
             tabindex="-1"
             on:click=toggle
             class="hidden absolute inset-y-0 z-20 w-4 transition-all ease-linear -translate-x-1/2 sm:flex group-data-[side=Left]:-right-4 group-data-[side=Right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] in-data-[side=Left]:cursor-w-resize in-data-[side=Right]:cursor-e-resize [[data-side=Left][data-state=Collapsed]_&]:cursor-e-resize [[data-side=Right][data-state=Collapsed]_&]:cursor-w-resize group-data-[collapsible=Offcanvas]:translate-x-0 group-data-[collapsible=Offcanvas]:after:left-full [[data-side=Left][data-collapsible=Offcanvas]_&]:-right-2 [[data-side=Right][data-collapsible=Offcanvas]_&]:-left-0eft-2 hover:after:bg-sidenav-border hover:group-data-[collapsible=Offcanvas]:bg-sidenav"
@@ -319,7 +284,7 @@ pub fn SidenavMenuSubButton(children: Children, #[prop(into)] href: String, #[pr
     let aria_current = move || if is_active() { "page" } else { "false" };
 
     view! {
-        <a data-name="SidenavMenuSubButton" class=merged_class href=href aria-current=aria_current>
+        <a class=merged_class href=href aria-current=aria_current>
             {children()}
         </a>
     }
@@ -344,7 +309,7 @@ pub fn SidenavMenuAction(
     );
 
     view! {
-        <button data-sidenav="menu-action" data-name="SidenavMenuAction" class=merged_class>
+        <button data-sidenav="menu-action" class=merged_class>
             {children()}
         </button>
     }

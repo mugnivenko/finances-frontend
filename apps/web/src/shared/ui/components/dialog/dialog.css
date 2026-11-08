@@ -1,0 +1,10 @@
+@utility dialog-content {
+  @apply scale-95 opacity-0
+    transition-[display,overlay,scale,opacity] transition-discrete duration-200 ease-out
+    open:scale-100 open:opacity-100
+    starting:open:scale-95 starting:open:opacity-0
+    backdrop:bg-black/50 backdrop:opacity-0
+    backdrop:transition-[display,overlay,opacity] backdrop:transition-discrete backdrop:duration-200
+    open:backdrop:opacity-100
+    starting:open:backdrop:opacity-0;
+}

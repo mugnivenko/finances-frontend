@@ -1,0 +1,21 @@
+@utility toast-stack {
+  @apply z-[calc(var(--toasts)-var(--index))]
+    translate-y-[calc(var(--lift)*var(--index)*20px)]
+    scale-[calc(1-var(--index)*0.05)]
+    group-data-[expanded=true]/toaster:translate-y-[calc(var(--lift)*var(--index)*110px)]
+    group-data-[expanded=true]/toaster:scale-100;
+}
+
+@utility toast-transition {
+  @apply transition-[translate,scale,opacity] duration-300 ease-out;
+}
+
+@utility toast-states {
+  @apply data-[visible=false]:opacity-0
+    data-[swiping=true]:translate-x-(--swipe-amount-x)
+    data-[swiping=true]:translate-y-(--swipe-amount-y)
+    data-[swiping=true]:scale-100
+    data-[swiping=true]:transition-none
+    data-[offscreen=true]:opacity-0
+    data-[offscreen=true]:translate-y-[calc(var(--lift)*-100%)];
+}

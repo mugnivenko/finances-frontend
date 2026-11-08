@@ -70,7 +70,12 @@ impl SonnerViewModel {
     }
 
     pub fn show(self, variant: ToastType, title: impl Into<String>, description: impl Into<String>) -> ToastViewModel {
-        let active = self.active();
+        let active: Vec<ToastViewModel> = self
+            .toasts
+            .get_untracked()
+            .into_iter()
+            .filter(|toast| !toast.removed_untracked())
+            .collect();
 
         if self.options.single_mode {
             for toast in &active {
