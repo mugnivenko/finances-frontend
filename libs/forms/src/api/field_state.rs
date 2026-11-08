@@ -23,6 +23,11 @@ pub trait FieldState {
     }
 
     #[must_use]
+    fn shows_errors(&self) -> bool {
+        self.touched() && self.invalid()
+    }
+
+    #[must_use]
     fn pending(&self) -> bool;
 
     #[must_use]

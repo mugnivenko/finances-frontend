@@ -44,9 +44,11 @@ impl Default for SidebarViewModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shared::lib::testing::owner;
 
     #[test]
     fn desktop_starts_open() {
+        let _owner = owner();
         let model = SidebarViewModel::new();
 
         assert!(model.desktop().is_open_untracked());
@@ -54,6 +56,7 @@ mod tests {
 
     #[test]
     fn mobile_sheet_starts_closed() {
+        let _owner = owner();
         let model = SidebarViewModel::new();
 
         assert!(!model.mobile_sheet().is_open_untracked());
@@ -61,6 +64,7 @@ mod tests {
 
     #[test]
     fn mobile_sheet_hides_close_button() {
+        let _owner = owner();
         let model = SidebarViewModel::new();
 
         assert!(model.mobile_sheet().hides_close_button());
@@ -68,6 +72,7 @@ mod tests {
 
     #[test]
     fn close_mobile_closes_an_open_sheet() {
+        let _owner = owner();
         let model = SidebarViewModel::new();
         model.mobile_sheet().open();
 

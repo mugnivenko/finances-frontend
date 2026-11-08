@@ -2,20 +2,18 @@
 
 use leptos::prelude::*;
 use leptos_meta::{MetaTags, Stylesheet, Title, provide_meta_context};
-use leptos_router::{
-    StaticSegment,
-    components::{Route, Router, Routes},
-};
+use leptos_router::components::{Route, Router, Routes};
 
 use icons::PanelLeft;
 
-use crate::pages::accounts::list::AccountsPage;
-use crate::pages::accounts::new::NewAccountPage;
+use crate::routes::accounts::AccountsRoutes;
 
 use crate::widgets::sidebar::{Sidebar, SidebarMobileSheet, SidebarViewModel};
 
 use crate::shared::model::AppRoute;
-use crate::shared::ui::{Button, SidenavInset, SidenavTrigger, SidenavWrapper};
+use crate::shared::ui::{
+    Button, SidenavInset, SidenavTrigger, SidenavWrapper, SonnerOptions, SonnerPosition, SonnerToaster, SonnerViewModel,
+};
 
 #[must_use]
 pub fn shell(options: LeptosOptions) -> impl IntoView {
@@ -42,6 +40,11 @@ pub fn App() -> impl IntoView {
     provide_meta_context();
 
     let sidebar = SidebarViewModel::new();
+    let toaster = SonnerViewModel::new(SonnerOptions {
+        position: SonnerPosition::TopRight,
+        ..SonnerOptions::default()
+    });
+    provide_context(toaster);
 
     view! {
         // injects a stylesheet into the document <head>
@@ -66,14 +69,14 @@ pub fn App() -> impl IntoView {
                     </header>
                     <main class="p-4">
                         <Routes fallback=|| "Page not found.".into_view()>
-                            <Route path=StaticSegment("") view=HomePage/>
-                            <Route path=AppRoute::Accounts view=AccountsPage/>
-                            <Route path=AppRoute::NewAccount view=NewAccountPage/>
+                            <Route path=AppRoute::Home view=HomePage/>
+                            <AccountsRoutes/>
                         </Routes>
                     </main>
                 </SidenavInset>
             </SidenavWrapper>
         </Router>
+        <SonnerToaster model=toaster />
     }
 }
 

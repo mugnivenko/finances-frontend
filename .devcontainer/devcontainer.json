@@ -1,6 +1,8 @@
 {
 	"name": "Rust",
-	"image": "mcr.microsoft.com/devcontainers/rust:2-1-trixie",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
 
 	"features": {
 		"ghcr.io/devcontainers/features/node:2": {
@@ -10,6 +12,10 @@
 	},
 
 	"appPort": [8080, 3001],
+
+	"containerEnv": {
+		"LEPTOS_SITE_ADDR": "0.0.0.0:8080"
+	},
 
 	"mounts": [
 		{

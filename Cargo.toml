@@ -7,6 +7,7 @@ version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
+contracts = { path = "../backend/libs/contracts" }
 derive-where = "1.7.0"
 domain = { path = "libs/domain" }
 forms = { path = "libs/forms" }
@@ -16,6 +17,7 @@ icons = { version = "0.19.0", features = ["leptos"] }
 leptos_ui = "0.3.22"
 
 [patch.crates-io]
+orpc = { git = "https://github.com/mugnivenko/orpc-rs", branch = "wasm-support" }
 orpc-client = { git = "https://github.com/mugnivenko/orpc-rs", branch = "wasm-support" }
 
 [workspace.lints.clippy]

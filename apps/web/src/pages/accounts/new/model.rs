@@ -1,29 +1,312 @@
+use derive_where::derive_where;
 use leptos::prelude::*;
+use leptos::task::spawn_local;
 
-#[derive(Clone, Default)]
-pub struct NewAccountForm;
+use forms::{Form, SubmissionError, ValidationError, form};
 
-#[derive(Clone, Copy)]
-pub struct NewAccountViewModel {
-    form: RwSignal<NewAccountForm>,
+use domain::accounts::{AccountRepository, CreateAccountError, KindInfo, NewAccount};
+use domain::shared::currency::CurrencyInfo;
+
+use crate::shared::lib::Notifier;
+
+#[derive(Form, Clone, Default, Debug, PartialEq)]
+pub struct CreateAccount {
+    #[validate(required, max_length = 100)]
+    pub name: String,
+    #[validate(required)]
+    pub kind: String,
+    #[validate(required)]
+    pub currency: String,
 }
 
-impl NewAccountViewModel {
-    #[must_use]
-    pub fn new() -> Self {
+impl From<CreateAccount> for NewAccount {
+    fn from(account: CreateAccount) -> Self {
         Self {
-            form: RwSignal::new(NewAccountForm),
+            name: account.name,
+            kind: account.kind,
+            currency: account.currency,
+        }
+    }
+}
+
+#[derive_where(Clone, Copy)]
+pub struct CreateAccountViewModel<Repository: AccountRepository + Send + Sync + 'static, Notifications: Notifier> {
+    form: StoredValue<CreateAccountForm>,
+    repository: StoredValue<Repository>,
+    currencies: Signal<Vec<CurrencyInfo>>,
+    kinds: Signal<Vec<KindInfo>>,
+    notifier: Notifications,
+}
+
+impl<Repository: AccountRepository + Clone + Send + Sync + 'static, Notifications: Notifier>
+    CreateAccountViewModel<Repository, Notifications>
+{
+    #[must_use]
+    pub fn new(repository: Repository, currencies: Vec<CurrencyInfo>, kinds: Vec<KindInfo>, notifier: Notifications) -> Self {
+        Self {
+            form: StoredValue::new(form(CreateAccount::default())),
+            repository: StoredValue::new(repository),
+            currencies: Signal::stored(currencies),
+            kinds: Signal::stored(kinds),
+            notifier,
         }
     }
 
     #[must_use]
-    pub fn form(self) -> NewAccountForm {
-        self.form.get()
+    pub fn form(self) -> CreateAccountForm {
+        self.form.get_value()
+    }
+
+    #[must_use]
+    pub fn currencies(self) -> Signal<Vec<CurrencyInfo>> {
+        self.currencies
+    }
+
+    #[must_use]
+    pub fn kinds(self) -> Signal<Vec<KindInfo>> {
+        self.kinds
+    }
+
+    pub fn submit(self) {
+        let repository = self.repository.get_value();
+        let notifier = self.notifier;
+        let form = self.form();
+
+        spawn_local(async move {
+            form.submit(|account| async move {
+                match repository.create(account.into()).await {
+                    Ok(account) => {
+                        notifier.success("Account created", &account.name);
+                        Ok(())
+                    }
+                    Err(CreateAccountError::Unavailable) => {
+                        notifier.error("Service unavailable", "Please try again later");
+                        Err(Vec::new())
+                    }
+                    Err(error) => Err(vec![submission_error(&form, error)]),
+                }
+            })
+            .await;
+        });
     }
 }
 
-impl Default for NewAccountViewModel {
-    fn default() -> Self {
-        Self::new()
+fn submission_error(form: &CreateAccountForm, error: CreateAccountError) -> SubmissionError {
+    match error {
+        CreateAccountError::EmptyName => SubmissionError::field(form.name, server("Name must not be empty")),
+        CreateAccountError::AlreadyExists => SubmissionError::field(form.name, server("An account with this name already exists")),
+        CreateAccountError::UnknownKind => SubmissionError::field(form.kind, server("Unknown account kind")),
+        CreateAccountError::UnsupportedCurrency => SubmissionError::field(form.currency, server("Unsupported currency")),
+        CreateAccountError::Rejected(message) => SubmissionError::form(ValidationError::Server(message)),
+        CreateAccountError::Unavailable => SubmissionError::form(server("Service unavailable")),
+    }
+}
+
+fn server(message: &str) -> ValidationError {
+    ValidationError::Server(message.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, Mutex};
+
+    use any_spawner::Executor;
+    use std::future::ready;
+
+    use domain::RepositoryError;
+    use domain::accounts::Account;
+    use forms::FieldState;
+    use tokio::task::LocalSet;
+
+    use super::*;
+    use crate::shared::lib::testing::owner;
+
+    #[derive(Clone, Default)]
+    struct FakeRepository {
+        created: Arc<Mutex<Vec<NewAccount>>>,
+        failure: Option<CreateAccountError>,
+    }
+
+    impl AccountRepository for FakeRepository {
+        fn create(&self, account: NewAccount) -> impl Future<Output = Result<Account, CreateAccountError>> {
+            self.created.lock().unwrap().push(account.clone());
+            ready(match self.failure.clone() {
+                Some(error) => Err(error),
+                None => Ok(Account {
+                    id: "1".to_owned(),
+                    name: account.name,
+                    kind: account.kind,
+                    currency: account.currency,
+                }),
+            })
+        }
+
+        fn kinds(&self) -> impl Future<Output = Result<Vec<KindInfo>, RepositoryError>> {
+            ready(Ok(kinds()))
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    struct FakeNotifier {
+        successes: RwSignal<Vec<String>>,
+        errors: RwSignal<Vec<String>>,
+    }
+
+    impl FakeNotifier {
+        fn new() -> Self {
+            Self {
+                successes: RwSignal::new(Vec::new()),
+                errors: RwSignal::new(Vec::new()),
+            }
+        }
+    }
+
+    impl Notifier for FakeNotifier {
+        fn success(self, title: &str, _description: &str) {
+            self.successes.update(|successes| successes.push(title.to_owned()));
+        }
+
+        fn error(self, title: &str, _description: &str) {
+            self.errors.update(|errors| errors.push(title.to_owned()));
+        }
+    }
+
+    fn fill(model: CreateAccountViewModel<FakeRepository, FakeNotifier>) {
+        model.form().name.set("Cash".to_owned());
+        model.form().kind.set("cash".to_owned());
+        model.form().currency.set("EUR".to_owned());
+    }
+
+    fn currencies() -> Vec<CurrencyInfo> {
+        vec![CurrencyInfo::new("EUR", "Euro"), CurrencyInfo::new("USD", "US Dollar")]
+    }
+
+    fn kinds() -> Vec<KindInfo> {
+        vec![KindInfo::new("cash", "Cash"), KindInfo::new("ewallet", "E-Wallet")]
+    }
+
+    async fn settle() {
+        for _ in 0..10 {
+            Executor::tick().await;
+        }
+    }
+
+    async fn run(test: impl AsyncFnOnce()) {
+        let _ = Executor::init_tokio();
+        let _owner = owner();
+        LocalSet::new().run_until(test()).await;
+    }
+
+    #[tokio::test]
+    async fn empty_form_is_not_submitted() {
+        run(async || {
+            let repository = FakeRepository::default();
+            let model = CreateAccountViewModel::new(repository.clone(), currencies(), kinds(), FakeNotifier::new());
+
+            model.submit();
+            settle().await;
+
+            assert!(repository.created.lock().unwrap().is_empty());
+            assert!(model.form().name.touched());
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn filled_form_creates_account() {
+        run(async || {
+            let repository = FakeRepository::default();
+            let notifier = FakeNotifier::new();
+            let model = CreateAccountViewModel::new(repository.clone(), currencies(), kinds(), notifier);
+            fill(model);
+
+            model.submit();
+            settle().await;
+
+            assert!(!model.form().submitting());
+            assert_eq!(notifier.successes.get_untracked(), vec!["Account created".to_owned()]);
+            assert_eq!(
+                *repository.created.lock().unwrap(),
+                vec![NewAccount {
+                    name: "Cash".to_owned(),
+                    kind: "cash".to_owned(),
+                    currency: "EUR".to_owned(),
+                }]
+            );
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn existing_name_lands_on_name_field() {
+        run(async || {
+            let model = CreateAccountViewModel::new(
+                FakeRepository {
+                    failure: Some(CreateAccountError::AlreadyExists),
+                    ..FakeRepository::default()
+                },
+                currencies(),
+                kinds(),
+                FakeNotifier::new(),
+            );
+            fill(model);
+
+            model.submit();
+            settle().await;
+
+            assert!(model.form().invalid());
+            assert_eq!(
+                model.form().name.errors(),
+                vec![ValidationError::Server("An account with this name already exists".to_owned())]
+            );
+            assert!(model.form().errors().is_empty());
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn rejected_account_lands_on_form() {
+        run(async || {
+            let model = CreateAccountViewModel::new(
+                FakeRepository {
+                    failure: Some(CreateAccountError::Rejected("try later".to_owned())),
+                    ..FakeRepository::default()
+                },
+                currencies(),
+                kinds(),
+                FakeNotifier::new(),
+            );
+            fill(model);
+
+            model.submit();
+            settle().await;
+
+            assert_eq!(model.form().errors(), vec![ValidationError::Server("try later".to_owned())]);
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn unavailable_service_notifies_without_form_errors() {
+        run(async || {
+            let notifier = FakeNotifier::new();
+            let model = CreateAccountViewModel::new(
+                FakeRepository {
+                    failure: Some(CreateAccountError::Unavailable),
+                    ..FakeRepository::default()
+                },
+                currencies(),
+                kinds(),
+                notifier,
+            );
+            fill(model);
+
+            model.submit();
+            settle().await;
+
+            assert_eq!(notifier.errors.get_untracked(), vec!["Service unavailable".to_owned()]);
+            assert!(model.form().errors().is_empty());
+        })
+        .await;
     }
 }

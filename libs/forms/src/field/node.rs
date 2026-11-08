@@ -1,6 +1,7 @@
 use std::future::Future;
 
 use derive_where::derive_where;
+use leptos::prelude::untrack;
 
 use super::deep_signal::DeepSignal;
 use super::logic::LogicNode;
@@ -82,12 +83,13 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldNode<T> {
         FieldState::mark_as_touched(&self);
         FieldNode::clear_submission_errors(self);
 
-        if self.invalid() || self.submitting() {
+        let (blocked, value) = untrack(|| (self.invalid() || self.submitting(), self.value()));
+        if blocked {
             return false;
         }
 
         self.submit_state.set_submitting(true);
-        let result = action(self.value()).await;
+        let result = action(value).await;
         self.submit_state.set_submitting(false);
 
         match result {

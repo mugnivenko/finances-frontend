@@ -1,5 +1,5 @@
 mod model;
 mod ui;
 
-pub use model::{NewAccountForm, NewAccountViewModel};
+pub use model::{CreateAccount, CreateAccountForm, CreateAccountViewModel};
 pub use ui::NewAccountPage;
