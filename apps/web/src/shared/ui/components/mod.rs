@@ -1,8 +1,11 @@
 pub mod breadcrumb;
 pub mod button;
+pub mod checkbox;
 pub mod combobox;
 pub mod command;
+pub mod data_grid;
 pub mod dialog;
+pub mod dropdown_menu;
 pub mod forms;
 pub mod label;
 pub mod popover;
@@ -11,4 +14,5 @@ pub mod sheet;
 pub mod sidenav;
 pub mod sonner;
 pub mod spinner;
+pub mod table;
 pub mod toast;

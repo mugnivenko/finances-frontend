@@ -1,22 +1,15 @@
 use icons::{ChevronRight, Ellipsis};
 use leptos::prelude::*;
+use leptos_ui::clx;
 
-mod components {
-    use leptos::prelude::*;
-    use leptos_ui::clx;
-
-    clx! {Breadcrumb, nav, ""}
-    clx! {BreadcrumbList, ol, "flex flex-wrap gap-1 items-center text-sm break-words sm:gap-2 text-muted-foreground"}
-    clx! {BreadcrumbItem, li, "inline-flex gap-1 items-center [&_svg:not([class*='size-'])]:size-4"}
-    clx! {BreadcrumbLink, a, "transition-colors hover:text-foreground"}
-    clx! {RootSeparator, li, "[&>svg]:size-3.5 [&_svg:not([class*='size-'])]:size-4"}
-    clx! {RootPage, span, "font-normal text-foreground"}
-    clx! {RootEllipsisBtn, button, "flex items-center gap-1"}
-    clx! {RootEllipsis, span, "flex items-center justify-center size-4"}
-}
-
-pub use components::{Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList};
-use components::{RootEllipsis, RootEllipsisBtn, RootPage, RootSeparator};
+clx! {Breadcrumb, nav, ""}
+clx! {BreadcrumbList, ol, "flex flex-wrap gap-1 items-center text-sm break-words sm:gap-2 text-muted-foreground"}
+clx! {BreadcrumbItem, li, "inline-flex gap-1 items-center [&_svg:not([class*='size-'])]:size-4"}
+clx! {BreadcrumbLink, a, "transition-colors hover:text-foreground"}
+clx! {RootSeparator, li, "[&>svg]:size-3.5 [&_svg:not([class*='size-'])]:size-4"}
+clx! {RootPage, span, "font-normal text-foreground"}
+clx! {RootEllipsisBtn, button, "flex items-center gap-1"}
+clx! {RootEllipsis, span, "flex items-center justify-center size-4"}
 
 /* ========================================================== */
 /*                     ✨ FUNCTIONS ✨                        */
