@@ -1,5 +1,6 @@
 [alias]
 dev = "leptos watch --split"
+build-release = "leptos build --release --split"
 lint-server = "clippy -p frontend --features ssr --tests"
 lint-client = "clippy -p frontend --lib --features hydrate --target wasm32-unknown-unknown --tests"
 lint-libs = "clippy -p forms -p forms_macros --tests"

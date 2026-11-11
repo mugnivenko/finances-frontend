@@ -1,9 +1,9 @@
 mod account;
 mod errors;
-mod kind_info;
 mod repository;
+mod value_objects;
 
 pub use account::{Account, NewAccount};
 pub use errors::CreateAccountError;
-pub use kind_info::KindInfo;
 pub use repository::AccountRepository;
+pub use value_objects::{AccountSummary, KindInfo};

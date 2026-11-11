@@ -1,57 +1,14 @@
 use leptos::prelude::*;
 use leptos_router::components::Route;
 use leptos_router::{Lazy, LazyRoute, lazy_route};
-use serde::{Deserialize, Serialize};
 
 use domain::accounts::{AccountRepository, KindInfo};
 use domain::shared::currency::{CurrencyInfo, CurrencyRepository};
 
 use crate::pages::accounts::new::{CreateAccountViewModel, NewAccountPage};
-use crate::shared::api::{AccountRepositoryImpl, ApiClient, CurrencyRepositoryImpl};
+use crate::shared::api::{AccountRepositoryImpl, ApiClient, CurrencyData, CurrencyRepositoryImpl, KindData};
 use crate::shared::model::AppRoute;
 use crate::shared::ui::SonnerViewModel;
-
-#[derive(Clone, Serialize, Deserialize)]
-struct KindData {
-    code: String,
-    label: String,
-}
-
-impl From<KindInfo> for KindData {
-    fn from(kind: KindInfo) -> Self {
-        Self {
-            code: kind.code().to_owned(),
-            label: kind.label().to_owned(),
-        }
-    }
-}
-
-impl From<KindData> for KindInfo {
-    fn from(data: KindData) -> Self {
-        Self::new(data.code, data.label)
-    }
-}
-
-#[derive(Clone, Serialize, Deserialize)]
-struct CurrencyData {
-    code: String,
-    label: String,
-}
-
-impl From<CurrencyInfo> for CurrencyData {
-    fn from(currency: CurrencyInfo) -> Self {
-        Self {
-            code: currency.code().to_owned(),
-            label: currency.label().to_owned(),
-        }
-    }
-}
-
-impl From<CurrencyData> for CurrencyInfo {
-    fn from(data: CurrencyData) -> Self {
-        Self::new(data.code, data.label)
-    }
-}
 
 struct NewAccountView {
     currencies: Resource<Vec<CurrencyData>>,

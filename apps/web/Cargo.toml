@@ -24,6 +24,8 @@ wasm-bindgen = { version = "0.2.106", optional = true }
 tw_merge.workspace = true
 icons.workspace = true
 leptos_ui.workspace = true
+heck = "0.5"
+jiff = { workspace = true, features = ["serde"] }
 strum = { version = "0.28.0", features = ["derive"] }
 keyboard-types = "0.8.3"
 reactive_stores = "0.4.4"

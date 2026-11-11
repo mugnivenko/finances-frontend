@@ -1,10 +1,10 @@
 use contracts::currencies::CurrencyOutput;
-use orpc_client::ClientError;
 
 use domain::RepositoryError;
 use domain::shared::currency::{CurrencyInfo, CurrencyRepository};
 
 use crate::shared::api::ApiClient;
+use crate::shared::api::client::repository_error;
 
 const LIST: &str = "currencies.list";
 
@@ -31,14 +31,6 @@ impl CurrencyRepository for CurrencyRepositoryImpl {
                     .map(|currency| CurrencyInfo::new(currency.code, currency.label))
                     .collect()
             })
-            .map_err(list_error)
-    }
-}
-
-fn list_error(error: ClientError) -> RepositoryError {
-    tracing::error!(?error, "currencies.list failed");
-    match error {
-        ClientError::Rpc(error) if error.status < 500 => RepositoryError::Rejected(error.message),
-        _ => RepositoryError::Unavailable,
+            .map_err(|error| repository_error(LIST, error))
     }
 }

@@ -5,7 +5,17 @@ use orpc_client::{Client, ClientError};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+use domain::RepositoryError;
+
 const API_URL: &str = env!("API_URL");
+
+pub(crate) fn repository_error(path: &str, error: ClientError) -> RepositoryError {
+    tracing::error!(?error, "{path} failed");
+    match error {
+        ClientError::Rpc(error) if error.status < 500 => RepositoryError::Rejected(error.message),
+        _ => RepositoryError::Unavailable,
+    }
+}
 
 #[derive(Clone)]
 pub struct ApiClient {

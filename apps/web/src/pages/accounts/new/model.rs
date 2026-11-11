@@ -114,7 +114,7 @@ mod tests {
     use std::future::ready;
 
     use domain::RepositoryError;
-    use domain::accounts::Account;
+    use domain::accounts::{Account, AccountSummary};
     use forms::FieldState;
     use tokio::task::LocalSet;
 
@@ -143,6 +143,10 @@ mod tests {
 
         fn kinds(&self) -> impl Future<Output = Result<Vec<KindInfo>, RepositoryError>> {
             ready(Ok(kinds()))
+        }
+
+        fn list(&self) -> impl Future<Output = Result<Vec<AccountSummary>, RepositoryError>> {
+            ready(Ok(Vec::new()))
         }
     }
 

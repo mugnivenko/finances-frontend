@@ -11,6 +11,7 @@ contracts = { path = "../backend/libs/contracts" }
 derive-where = "1.7.0"
 domain = { path = "libs/domain" }
 forms = { path = "libs/forms" }
+jiff = { version = "0.2", default-features = false, features = ["std"] }
 leptos = "0.8.0"
 tw_merge = { version = "0.1.22", features = ["variant"] }
 icons = { version = "0.19.0", features = ["leptos"] }

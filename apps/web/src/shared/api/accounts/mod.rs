@@ -1,13 +1,20 @@
-use contracts::accounts::{AccountKindOutput, AccountOutput, CreateAccountFailure, CreateAccountInput};
+use contracts::accounts::{AccountKindOutput, AccountOutput, AccountSummaryOutput, CreateAccountFailure, CreateAccountInput};
 use orpc_client::ClientError;
 
 use domain::RepositoryError;
-use domain::accounts::{Account, AccountRepository, CreateAccountError, KindInfo, NewAccount};
+use domain::accounts::{Account, AccountRepository, AccountSummary, CreateAccountError, KindInfo, NewAccount};
+use domain::shared::currency::CurrencyInfo;
 
 use super::ApiClient;
+use super::client::repository_error;
+
+mod dto;
+
+pub use dto::{AccountSummaryData, CurrencyData, KindData, RepositoryErrorData};
 
 const CREATE: &str = "accounts.create";
 const KINDS: &str = "accounts.kinds";
+const LIST: &str = "accounts.list";
 
 #[derive(Clone)]
 pub struct AccountRepositoryImpl {
@@ -35,16 +42,26 @@ impl AccountRepository for AccountRepositoryImpl {
             .call::<_, Vec<AccountKindOutput>>(KINDS, &())
             .await
             .map(|kinds| kinds.into_iter().map(|kind| KindInfo::new(kind.code, kind.label)).collect())
-            .map_err(kinds_error)
+            .map_err(|error| repository_error(KINDS, error))
+    }
+
+    async fn list(&self) -> Result<Vec<AccountSummary>, RepositoryError> {
+        self.client
+            .call::<_, Vec<AccountSummaryOutput>>(LIST, &())
+            .await
+            .map(|accounts| accounts.into_iter().map(summary_from).collect())
+            .map_err(|error| repository_error(LIST, error))
     }
 }
 
-fn kinds_error(error: ClientError) -> RepositoryError {
-    tracing::error!(?error, "accounts.kinds failed");
-    match error {
-        ClientError::Rpc(error) if error.status < 500 => RepositoryError::Rejected(error.message),
-        _ => RepositoryError::Unavailable,
-    }
+fn summary_from(output: AccountSummaryOutput) -> AccountSummary {
+    AccountSummary::new(
+        output.id.to_string(),
+        output.name,
+        KindInfo::new(output.kind.code, output.kind.label),
+        CurrencyInfo::new(output.currency.code, output.currency.label),
+        output.created_at,
+    )
 }
 
 fn create_input(account: NewAccount) -> CreateAccountInput {
