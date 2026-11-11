@@ -3,8 +3,8 @@ mod model;
 mod ui;
 
 pub use components::{
-    DropdownMenuAction, DropdownMenuActionVariant, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub,
-    DropdownMenuSubContent, DropdownMenuSubItem, DropdownMenuSubTrigger,
+    DropdownMenuAction, DropdownMenuActionVariant, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubContent,
+    DropdownMenuSubItem, DropdownMenuSubTrigger,
 };
 pub use model::DropdownMenuViewModel;
 pub use ui::{

@@ -25,16 +25,12 @@ impl ValidationState {
     ) -> Self {
         let submission_errors: SubmissionErrors = Arc::new(move || submit_state.submission_errors(value));
         let sync_errors = Memo::new(move |_| {
-            let mut errors: Vec<ValidationError> =
-                value.with(|current| sync_rules.iter().filter_map(|rule| rule(current)).collect());
+            let mut errors: Vec<ValidationError> = value.with(|current| sync_rules.iter().filter_map(|rule| rule(current)).collect());
             errors.extend(submission_errors());
             errors
         });
         let sync_valid_value = Signal::derive(move || sync_errors.with(Vec::is_empty).then(|| value.get()));
-        let async_checks = async_rules
-            .into_iter()
-            .map(|rule| rule.start(sync_valid_value))
-            .collect();
+        let async_checks = async_rules.into_iter().map(|rule| rule.start(sync_valid_value)).collect();
 
         Self {
             sync_errors,

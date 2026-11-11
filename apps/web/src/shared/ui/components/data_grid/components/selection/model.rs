@@ -35,8 +35,10 @@ impl<Id: Copy + Eq + Hash + Send + Sync + 'static> DataGridSelectionViewModel<Id
 
     #[must_use]
     pub fn selected_count(self) -> usize {
-        self.row_ids
-            .with(|rows| self.selected.with(|selected| rows.iter().filter(|id| selected.contains(id)).count()))
+        self.row_ids.with(|rows| {
+            self.selected
+                .with(|selected| rows.iter().filter(|id| selected.contains(id)).count())
+        })
     }
 
     #[must_use]
@@ -46,7 +48,11 @@ impl<Id: Copy + Eq + Hash + Send + Sync + 'static> DataGridSelectionViewModel<Id
     }
 
     pub fn select_all(self, selected: bool) {
-        let ids = if selected { self.row_ids.with(|rows| rows.iter().copied().collect()) } else { HashSet::new() };
+        let ids = if selected {
+            self.row_ids.with(|rows| rows.iter().copied().collect())
+        } else {
+            HashSet::new()
+        };
         self.selected.set(ids);
     }
 }

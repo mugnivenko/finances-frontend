@@ -76,11 +76,7 @@ where
             let pending = Signal::derive(move || {
                 let current = request.get();
                 current.is_some()
-                    && resource.with(|resolved| {
-                        resolved
-                            .as_ref()
-                            .is_none_or(|(resolved_request, _)| *resolved_request != current)
-                    })
+                    && resource.with(|resolved| resolved.as_ref().is_none_or(|(resolved_request, _)| *resolved_request != current))
             });
             let error = Signal::derive(move || {
                 if pending.get() {

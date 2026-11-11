@@ -58,9 +58,7 @@ fn nested_write_updates_root_value() {
         account.value(),
         Account {
             name: "Cash".to_owned(),
-            address: Address {
-                city: "Riga".to_owned(),
-            },
+            address: Address { city: "Riga".to_owned() },
             ..Account::default()
         }
     );
@@ -72,9 +70,7 @@ fn root_reset_updates_children() {
 
     account.reset(Some(Account {
         name: "Card".to_owned(),
-        address: Address {
-            city: "Oslo".to_owned(),
-        },
+        address: Address { city: "Oslo".to_owned() },
         ..Account::default()
     }));
 

@@ -14,7 +14,9 @@ impl DropdownMenuActionVariant {
     fn class(self) -> &'static str {
         match self {
             Self::Default => "",
-            Self::Destructive => "text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive",
+            Self::Destructive => {
+                "text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive"
+            }
         }
     }
 }

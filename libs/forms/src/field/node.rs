@@ -164,11 +164,8 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> FieldState for FieldNode<T> {
     }
 
     fn dirty(&self) -> bool {
-        self.structure.reduce_children(
-            self.node_state.self_dirty(),
-            |child, dirty| dirty || child.dirty(),
-            |dirty| *dirty,
-        )
+        self.structure
+            .reduce_children(self.node_state.self_dirty(), |child, dirty| dirty || child.dirty(), |dirty| *dirty)
     }
 
     fn mark_as_touched(&self) {

@@ -6,9 +6,9 @@ use leptos::prelude::*;
 use tw_merge::tw_merge;
 
 use crate::shared::ui::{
-    DataGridColumn, DataGridColumnViewModel, DataGridViewModel, DropdownMenu, DropdownMenuAction, DropdownMenuContent,
-    DropdownMenuGroup, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
-    DropdownMenuViewModel, GridHeaderCell, GridPinnedHeaderCell, SortDirection,
+    DataGridColumn, DataGridColumnViewModel, DataGridViewModel, DropdownMenu, DropdownMenuAction, DropdownMenuContent, DropdownMenuGroup,
+    DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuViewModel,
+    GridHeaderCell, GridPinnedHeaderCell, SortDirection,
 };
 
 #[component]
@@ -72,22 +72,24 @@ pub fn PinnableSortableHeaderCell<C: DataGridColumn>(
             }
         })
     };
-    let pinning = move || if pinned {
-        view! {
-            <DropdownMenuAction on:click=move |_: MouseEvent| column.unpin()>
-                <PanelLeftClose class="text-muted-foreground" />
-                <span>"Unpin from left"</span>
-            </DropdownMenuAction>
+    let pinning = move || {
+        if pinned {
+            view! {
+                <DropdownMenuAction on:click=move |_: MouseEvent| column.unpin()>
+                    <PanelLeftClose class="text-muted-foreground" />
+                    <span>"Unpin from left"</span>
+                </DropdownMenuAction>
+            }
+            .into_any()
+        } else {
+            view! {
+                <DropdownMenuAction on:click=move |_: MouseEvent| column.pin()>
+                    <PanelLeft class="text-muted-foreground" />
+                    <span>"Pin to left"</span>
+                </DropdownMenuAction>
+            }
+            .into_any()
         }
-        .into_any()
-    } else {
-        view! {
-            <DropdownMenuAction on:click=move |_: MouseEvent| column.pin()>
-                <PanelLeft class="text-muted-foreground" />
-                <span>"Pin to left"</span>
-            </DropdownMenuAction>
-        }
-        .into_any()
     };
     let hiding = move || {
         column.can_hide().then(|| {

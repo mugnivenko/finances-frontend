@@ -2,8 +2,8 @@ mod components;
 
 use leptos::prelude::*;
 
-use components::{AccountsBreadcrumbs, AccountsEmpty, AccountsError, AccountsHeader, AccountsTable};
 use crate::pages::accounts::list::AccountsViewModel;
+use components::{AccountsBreadcrumbs, AccountsEmpty, AccountsError, AccountsHeader, AccountsTable};
 
 #[component]
 pub fn AccountsPage(model: AccountsViewModel) -> impl IntoView {

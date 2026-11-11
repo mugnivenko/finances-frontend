@@ -60,7 +60,11 @@ where
     let model = expect_context::<VirtualScrollViewModel>();
     let rows = move || {
         let (start, end) = (model.start_index(), model.end_index());
-        data.with(|rows| (start..end).filter_map(|index| rows.get(index).map(|row| (index, row.clone()))).collect::<Vec<_>>())
+        data.with(|rows| {
+            (start..end)
+                .filter_map(|index| rows.get(index).map(|row| (index, row.clone())))
+                .collect::<Vec<_>>()
+        })
     };
     let row_key = move |(index, row): &(usize, T)| (*index, key(row));
     let row = move |(index, row): (usize, T)| children(index, row).into_any();
