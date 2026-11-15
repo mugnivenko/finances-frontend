@@ -4,6 +4,7 @@ use contracts::expenses::{
 };
 use orpc_client::ClientError;
 
+use domain::RepositoryError;
 use domain::expenses::categories::{
     CreateExpenseCategoryError, ExpenseCategory, ExpenseCategoryDescription, ExpenseCategoryDescriptionError, ExpenseCategoryId,
     ExpenseCategoryName, ExpenseCategoryNameError, ExpenseCategoryRepository, NewExpenseCategory,
@@ -12,7 +13,12 @@ use domain::expenses::categories::{
 use crate::shared::api::ApiClient;
 use crate::shared::api::client::repository_error;
 
+mod dto;
+
+pub use dto::ExpenseCategoryData;
+
 const CREATE: &str = "expenses.categories.create";
+const LIST: &str = "expenses.categories.list";
 
 #[derive(Clone)]
 pub struct ExpenseCategoryRepositoryImpl {
@@ -33,6 +39,14 @@ impl ExpenseCategoryRepository for ExpenseCategoryRepositoryImpl {
             .await
             .map(category_from)
             .map_err(create_error)
+    }
+
+    async fn list(&self) -> Result<Vec<ExpenseCategory>, RepositoryError> {
+        self.client
+            .call::<_, Vec<ExpenseCategoryOutput>>(LIST, &())
+            .await
+            .map(|categories| categories.into_iter().map(category_from).collect())
+            .map_err(|error| repository_error(LIST, error))
     }
 }
 

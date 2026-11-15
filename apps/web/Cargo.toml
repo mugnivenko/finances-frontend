@@ -31,6 +31,7 @@ keyboard-types = "0.8.3"
 reactive_stores = "0.4.4"
 orpc-client = "1.1.0"
 serde = { version = "1", features = ["derive"] }
+uuid = { version = "1", default-features = false, features = ["std", "serde"] }
 derive-where.workspace = true
 web-sys = { version = "0.3", features = ["ToggleEvent"] }
 tracing = "0.1.44"

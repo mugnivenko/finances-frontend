@@ -141,6 +141,10 @@ mod tests {
                     .build()),
             })
         }
+
+        fn list(&self) -> impl Future<Output = Result<Vec<ExpenseCategory>, RepositoryError>> {
+            ready(Ok(Vec::new()))
+        }
     }
 
     #[derive(Clone, Copy)]
