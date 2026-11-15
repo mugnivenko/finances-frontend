@@ -92,6 +92,9 @@ impl<Repository: ExpenseCategoryRepository + Clone + Send + Sync + 'static, Noti
             CreateExpenseCategoryError::Description(ExpenseCategoryDescriptionError::TooLong) => {
                 (form.description, ValidationError::MaxLength(ExpenseCategoryDescription::MAX_LENGTH))
             }
+            CreateExpenseCategoryError::AlreadyExists => {
+                (form.name, ValidationError::Custom("A category with this name already exists"))
+            }
             CreateExpenseCategoryError::Repository(error) => {
                 self.notifier.repository_error(&error);
                 return None;
@@ -270,6 +273,23 @@ mod tests {
                 vec![ValidationError::MaxLength(ExpenseCategoryName::MAX_LENGTH)]
             );
             assert!(navigator.visited.get_untracked().is_empty());
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn taken_name_lands_on_name_field() {
+        run(async || {
+            let model = failing(CreateExpenseCategoryError::AlreadyExists, FakeNotifier::new(), FakeNavigator::new());
+            fill(&model);
+
+            model.submit();
+            settle().await;
+
+            assert_eq!(
+                model.form().name.errors(),
+                vec![ValidationError::Custom("A category with this name already exists")]
+            );
         })
         .await;
     }

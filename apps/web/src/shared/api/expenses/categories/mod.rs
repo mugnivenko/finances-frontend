@@ -60,24 +60,19 @@ fn create_error(error: ClientError) -> CreateExpenseCategoryError {
     };
 
     match failure {
-        Some(CreateExpenseCategoryFailure::Name(failure)) => CreateExpenseCategoryError::Name(name_failure(failure)),
-        Some(CreateExpenseCategoryFailure::Description(failure)) => {
-            CreateExpenseCategoryError::Description(description_failure(failure))
+        Some(CreateExpenseCategoryFailure::Name(ExpenseCategoryNameFailure::Empty)) => {
+            CreateExpenseCategoryError::Name(ExpenseCategoryNameError::Empty)
+        }
+        Some(CreateExpenseCategoryFailure::Name(ExpenseCategoryNameFailure::TooLong)) => {
+            CreateExpenseCategoryError::Name(ExpenseCategoryNameError::TooLong)
+        }
+        Some(CreateExpenseCategoryFailure::Name(ExpenseCategoryNameFailure::AlreadyExists)) => CreateExpenseCategoryError::AlreadyExists,
+        Some(CreateExpenseCategoryFailure::Description(ExpenseCategoryDescriptionFailure::Empty)) => {
+            CreateExpenseCategoryError::Description(ExpenseCategoryDescriptionError::Empty)
+        }
+        Some(CreateExpenseCategoryFailure::Description(ExpenseCategoryDescriptionFailure::TooLong)) => {
+            CreateExpenseCategoryError::Description(ExpenseCategoryDescriptionError::TooLong)
         }
         None => CreateExpenseCategoryError::Repository(repository_error(CREATE, error)),
-    }
-}
-
-const fn name_failure(failure: ExpenseCategoryNameFailure) -> ExpenseCategoryNameError {
-    match failure {
-        ExpenseCategoryNameFailure::Empty => ExpenseCategoryNameError::Empty,
-        ExpenseCategoryNameFailure::TooLong => ExpenseCategoryNameError::TooLong,
-    }
-}
-
-const fn description_failure(failure: ExpenseCategoryDescriptionFailure) -> ExpenseCategoryDescriptionError {
-    match failure {
-        ExpenseCategoryDescriptionFailure::Empty => ExpenseCategoryDescriptionError::Empty,
-        ExpenseCategoryDescriptionFailure::TooLong => ExpenseCategoryDescriptionError::TooLong,
     }
 }
