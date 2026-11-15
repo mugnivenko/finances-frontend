@@ -283,7 +283,7 @@ mod tests {
 
         model.set_query("xyz".to_owned());
 
-        assert!(model.visible().is_empty());
+        assert_eq!(model.visible(), Vec::<ListOption>::new());
     }
 
     #[test]
@@ -367,6 +367,6 @@ mod tests {
         assert_eq!(model.query(), "eu");
 
         dialog.handle_toggle("open");
-        assert!(model.query().is_empty());
+        assert_eq!(model.query(), "");
     }
 }

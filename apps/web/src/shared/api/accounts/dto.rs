@@ -5,6 +5,8 @@ use domain::RepositoryError;
 use domain::accounts::{AccountSummary, KindInfo};
 use domain::shared::currency::CurrencyInfo;
 
+use crate::shared::api::client::storage_error;
+
 #[derive(Clone, Serialize, Deserialize)]
 pub struct KindData {
     code: String,
@@ -77,14 +79,14 @@ impl From<AccountSummaryData> for AccountSummary {
 #[derive(Clone, Serialize, Deserialize)]
 pub enum RepositoryErrorData {
     Unavailable,
-    Rejected(String),
+    Storage(String),
 }
 
 impl From<RepositoryError> for RepositoryErrorData {
     fn from(error: RepositoryError) -> Self {
         match error {
             RepositoryError::Unavailable => Self::Unavailable,
-            RepositoryError::Rejected(message) => Self::Rejected(message),
+            RepositoryError::Storage(cause) => Self::Storage(cause.to_string()),
         }
     }
 }
@@ -93,7 +95,7 @@ impl From<RepositoryErrorData> for RepositoryError {
     fn from(data: RepositoryErrorData) -> Self {
         match data {
             RepositoryErrorData::Unavailable => Self::Unavailable,
-            RepositoryErrorData::Rejected(message) => Self::Rejected(message),
+            RepositoryErrorData::Storage(message) => storage_error(message),
         }
     }
 }

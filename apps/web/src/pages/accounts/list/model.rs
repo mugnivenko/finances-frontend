@@ -66,8 +66,8 @@ impl AccountsViewModel {
     pub fn error_message(self) -> Signal<Option<String>> {
         Signal::derive(move || {
             self.with_state(|state| match state {
-                Accounts::Failed(RepositoryError::Rejected(message)) => Some(message.clone()),
                 Accounts::Failed(RepositoryError::Unavailable) => Some("Couldn't load accounts".to_owned()),
+                Accounts::Failed(RepositoryError::Storage(_)) => Some("Something went wrong".to_owned()),
                 Accounts::Loading | Accounts::Loaded(_) => None,
             })
         })
@@ -151,18 +151,20 @@ mod tests {
 
         assert!(!model.is_empty().get());
         assert!(!model.is_failed().get());
-        assert!(model.rows().get().is_empty());
+        assert_eq!(model.rows().get(), Vec::<AccountSummary>::new());
     }
 
     #[test]
-    fn rejected_load_shows_server_message() {
+    fn storage_failure_shows_generic_message() {
         let _owner = owner();
-        let model = model(Some(Err(RepositoryError::Rejected("Forbidden".to_owned()))));
+        let model = model(Some(Err(RepositoryError::Storage(std::sync::Arc::from(
+            Box::<dyn std::error::Error + Send + Sync>::from("boom"),
+        )))));
 
         assert!(model.is_failed().get());
         assert!(!model.is_empty().get());
-        assert!(model.rows().get().is_empty());
-        assert_eq!(model.error_message().get().as_deref(), Some("Forbidden"));
+        assert_eq!(model.rows().get(), Vec::<AccountSummary>::new());
+        assert_eq!(model.error_message().get().as_deref(), Some("Something went wrong"));
     }
 
     #[test]

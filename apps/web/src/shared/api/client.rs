@@ -1,3 +1,4 @@
+use std::error::Error;
 use std::sync::Arc;
 
 use orpc_client::{Client, ClientError};
@@ -10,11 +11,24 @@ use domain::RepositoryError;
 const API_URL: &str = env!("API_URL");
 
 pub(crate) fn repository_error(path: &str, error: ClientError) -> RepositoryError {
-    tracing::error!(?error, "{path} failed");
     match error {
-        ClientError::Rpc(error) if error.status < 500 => RepositoryError::Rejected(error.message),
-        _ => RepositoryError::Unavailable,
+        ClientError::Transport(_) => {
+            tracing::warn!(?error, "{path} unreachable");
+            RepositoryError::Unavailable
+        }
+        ClientError::Rpc(ref rpc) if matches!(rpc.status, 502..=504) => {
+            tracing::warn!(?error, "{path} unavailable");
+            RepositoryError::Unavailable
+        }
+        error => {
+            tracing::error!(?error, "{path} failed");
+            storage_error(error.to_string())
+        }
     }
+}
+
+pub(crate) fn storage_error(message: String) -> RepositoryError {
+    RepositoryError::Storage(Arc::from(Box::<dyn Error + Send + Sync>::from(message)))
 }
 
 #[derive(Clone)]

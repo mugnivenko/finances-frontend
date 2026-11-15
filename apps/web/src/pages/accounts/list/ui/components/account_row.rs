@@ -9,7 +9,7 @@ use crate::shared::ui::{TableCell, TableRow};
 #[component]
 pub fn AccountRow(account: AccountSummary) -> impl IntoView {
     let cells = AccountColumn::iter()
-        .map(|column| {
+        .map(move |column| {
             let text = column.cell_text(&account);
             view! { <TableCell>{text}</TableCell> }
         })

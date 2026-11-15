@@ -7,6 +7,7 @@ use leptos_router::components::{Route, Router, Routes};
 use icons::PanelLeft;
 
 use crate::routes::accounts::AccountsRoutes;
+use crate::routes::expenses::ExpensesRoutes;
 
 use crate::widgets::sidebar::{Sidebar, SidebarMobileSheet, SidebarViewModel};
 
@@ -71,6 +72,7 @@ pub fn App() -> impl IntoView {
                         <Routes fallback=|| "Page not found.".into_view()>
                             <Route path=AppRoute::Home view=HomePage/>
                             <AccountsRoutes/>
+                            <ExpensesRoutes/>
                         </Routes>
                     </main>
                 </SidenavInset>

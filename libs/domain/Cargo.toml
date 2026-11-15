@@ -1,5 +1,5 @@
 [package]
-name = "domain"
+name = "frontend-domain"
 version.workspace = true
 edition.workspace = true
 
@@ -7,4 +7,8 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+backend-domain = { package = "domain", path = "../../../backend/libs/domain" }
 jiff = { workspace = true }
+
+[features]
+testing = ["backend-domain/testing"]

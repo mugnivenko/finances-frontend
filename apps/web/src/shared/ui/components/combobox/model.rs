@@ -82,7 +82,7 @@ mod tests {
         assert_eq!(combobox.command().query(), "eu");
 
         combobox.handle_toggle("open");
-        assert!(combobox.command().query().is_empty());
+        assert_eq!(combobox.command().query(), "");
     }
 
     #[test]

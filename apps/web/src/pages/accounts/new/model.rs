@@ -31,7 +31,7 @@ impl From<CreateAccount> for NewAccount {
 
 #[derive_where(Clone, Copy)]
 pub struct CreateAccountViewModel<Repository: AccountRepository + Send + Sync + 'static, Notifications: Notifier> {
-    form: StoredValue<CreateAccountForm>,
+    form: CreateAccountForm,
     repository: StoredValue<Repository>,
     currencies: Signal<Vec<CurrencyInfo>>,
     kinds: Signal<Vec<KindInfo>>,
@@ -44,7 +44,7 @@ impl<Repository: AccountRepository + Clone + Send + Sync + 'static, Notification
     #[must_use]
     pub fn new(repository: Repository, currencies: Vec<CurrencyInfo>, kinds: Vec<KindInfo>, notifier: Notifications) -> Self {
         Self {
-            form: StoredValue::new(form(CreateAccount::default())),
+            form: form(CreateAccount::default()),
             repository: StoredValue::new(repository),
             currencies: Signal::stored(currencies),
             kinds: Signal::stored(kinds),
@@ -54,7 +54,7 @@ impl<Repository: AccountRepository + Clone + Send + Sync + 'static, Notification
 
     #[must_use]
     pub fn form(self) -> CreateAccountForm {
-        self.form.get_value()
+        self.form
     }
 
     #[must_use]
@@ -79,31 +79,29 @@ impl<Repository: AccountRepository + Clone + Send + Sync + 'static, Notification
                         notifier.success("Account created", &account.name);
                         Ok(())
                     }
-                    Err(CreateAccountError::Unavailable) => {
-                        notifier.error("Service unavailable", "Please try again later");
-                        Err(Vec::new())
-                    }
-                    Err(error) => Err(vec![submission_error(&form, error)]),
+                    Err(error) => Err(self.submission_error(error).into_iter().collect()),
                 }
             })
             .await;
         });
     }
-}
 
-fn submission_error(form: &CreateAccountForm, error: CreateAccountError) -> SubmissionError {
-    match error {
-        CreateAccountError::EmptyName => SubmissionError::field(form.name, server("Name must not be empty")),
-        CreateAccountError::AlreadyExists => SubmissionError::field(form.name, server("An account with this name already exists")),
-        CreateAccountError::UnknownKind => SubmissionError::field(form.kind, server("Unknown account kind")),
-        CreateAccountError::UnsupportedCurrency => SubmissionError::field(form.currency, server("Unsupported currency")),
-        CreateAccountError::Rejected(message) => SubmissionError::form(ValidationError::Server(message)),
-        CreateAccountError::Unavailable => SubmissionError::form(server("Service unavailable")),
+    fn submission_error(self, error: CreateAccountError) -> Option<SubmissionError> {
+        let form = self.form();
+
+        let (field, validation) = match error {
+            CreateAccountError::EmptyName => (form.name, ValidationError::Required),
+            CreateAccountError::AlreadyExists => (form.name, ValidationError::Custom("An account with this name already exists")),
+            CreateAccountError::UnknownKind => (form.kind, ValidationError::Custom("Unknown account kind")),
+            CreateAccountError::UnsupportedCurrency => (form.currency, ValidationError::Custom("Unsupported currency")),
+            CreateAccountError::Repository(error) => {
+                self.notifier.repository_error(&error);
+                return None;
+            }
+        };
+
+        Some(SubmissionError::field(field, validation))
     }
-}
-
-fn server(message: &str) -> ValidationError {
-    ValidationError::Server(message.to_owned())
 }
 
 #[cfg(test)]
@@ -175,7 +173,7 @@ mod tests {
         }
     }
 
-    fn fill(model: CreateAccountViewModel<FakeRepository, FakeNotifier>) {
+    fn fill(model: &CreateAccountViewModel<FakeRepository, FakeNotifier>) {
         model.form().name.set("Cash".to_owned());
         model.form().kind.set("cash".to_owned());
         model.form().currency.set("EUR".to_owned());
@@ -222,7 +220,7 @@ mod tests {
             let repository = FakeRepository::default();
             let notifier = FakeNotifier::new();
             let model = CreateAccountViewModel::new(repository.clone(), currencies(), kinds(), notifier);
-            fill(model);
+            fill(&model);
 
             model.submit();
             settle().await;
@@ -253,7 +251,7 @@ mod tests {
                 kinds(),
                 FakeNotifier::new(),
             );
-            fill(model);
+            fill(&model);
 
             model.submit();
             settle().await;
@@ -261,31 +259,37 @@ mod tests {
             assert!(model.form().invalid());
             assert_eq!(
                 model.form().name.errors(),
-                vec![ValidationError::Server("An account with this name already exists".to_owned())]
+                vec![ValidationError::Custom("An account with this name already exists")]
             );
-            assert!(model.form().errors().is_empty());
+            assert_eq!(model.form().errors(), Vec::<ValidationError>::new());
         })
         .await;
     }
 
     #[tokio::test]
-    async fn rejected_account_lands_on_form() {
+    async fn storage_failure_notifies_without_form_errors() {
         run(async || {
+            let notifier = FakeNotifier::new();
             let model = CreateAccountViewModel::new(
                 FakeRepository {
-                    failure: Some(CreateAccountError::Rejected("try later".to_owned())),
+                    failure: Some(CreateAccountError::Repository(RepositoryError::Storage(Arc::from(Box::<
+                        dyn std::error::Error + Send + Sync,
+                    >::from(
+                        "boom"
+                    ))))),
                     ..FakeRepository::default()
                 },
                 currencies(),
                 kinds(),
-                FakeNotifier::new(),
+                notifier,
             );
-            fill(model);
+            fill(&model);
 
             model.submit();
             settle().await;
 
-            assert_eq!(model.form().errors(), vec![ValidationError::Server("try later".to_owned())]);
+            assert_eq!(notifier.errors.get_untracked(), vec!["Something went wrong".to_owned()]);
+            assert_eq!(model.form().errors(), Vec::<ValidationError>::new());
         })
         .await;
     }
@@ -296,20 +300,20 @@ mod tests {
             let notifier = FakeNotifier::new();
             let model = CreateAccountViewModel::new(
                 FakeRepository {
-                    failure: Some(CreateAccountError::Unavailable),
+                    failure: Some(CreateAccountError::Repository(RepositoryError::Unavailable)),
                     ..FakeRepository::default()
                 },
                 currencies(),
                 kinds(),
                 notifier,
             );
-            fill(model);
+            fill(&model);
 
             model.submit();
             settle().await;
 
             assert_eq!(notifier.errors.get_untracked(), vec!["Service unavailable".to_owned()]);
-            assert!(model.form().errors().is_empty());
+            assert_eq!(model.form().errors(), Vec::<ValidationError>::new());
         })
         .await;
     }

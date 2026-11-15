@@ -42,6 +42,7 @@ send_wrapper = { version = "0.6", features = ["futures"] }
 
 [dev-dependencies]
 any_spawner = { version = "0.3", features = ["tokio"] }
+domain = { workspace = true, features = ["testing"] }
 tokio = { version = "1", features = ["macros", "rt"] }
 
 [features]

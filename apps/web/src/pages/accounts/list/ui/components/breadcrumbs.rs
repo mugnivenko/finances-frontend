@@ -9,11 +9,11 @@ pub fn AccountsBreadcrumbs() -> impl IntoView {
         <Breadcrumb class="mb-4">
             <BreadcrumbList>
                 <BreadcrumbItem>
-                    <BreadcrumbLink attr:href=AppRoute::Home.path()>"Home"</BreadcrumbLink>
+                    <BreadcrumbLink attr:href=AppRoute::Home.path()>{AppRoute::Home.label()}</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                    <BreadcrumbPage>"Accounts"</BreadcrumbPage>
+                    <BreadcrumbPage>{AppRoute::Accounts.label()}</BreadcrumbPage>
                 </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>

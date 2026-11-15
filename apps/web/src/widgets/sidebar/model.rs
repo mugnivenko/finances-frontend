@@ -1,7 +1,17 @@
 use crate::shared::model::AppRoute;
 use crate::shared::ui::{CloseButton, SheetOptions, SheetViewModel, SidenavViewModel};
 
-pub const ITEMS: [(AppRoute, &str); 2] = [(AppRoute::Home, "Home"), (AppRoute::Accounts, "Accounts")];
+#[derive(Clone, Copy)]
+pub enum NavItem {
+    Link(AppRoute),
+    Group(&'static str, &'static [AppRoute]),
+}
+
+pub const ITEMS: [NavItem; 3] = [
+    NavItem::Link(AppRoute::Home),
+    NavItem::Link(AppRoute::Accounts),
+    NavItem::Group("Expenses", &[AppRoute::ExpenseCategories]),
+];
 
 #[derive(Clone, Copy)]
 pub struct SidebarViewModel {

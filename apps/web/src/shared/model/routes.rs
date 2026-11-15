@@ -5,6 +5,8 @@ pub enum AppRoute {
     Home,
     Accounts,
     NewAccount,
+    ExpenseCategories,
+    NewExpenseCategory,
 }
 
 impl AppRoute {
@@ -13,6 +15,19 @@ impl AppRoute {
             Self::Home => &[""],
             Self::Accounts => &["accounts"],
             Self::NewAccount => &["accounts", "new"],
+            Self::ExpenseCategories => &["expenses", "categories"],
+            Self::NewExpenseCategory =>&["expenses", "categories", "new"],
+        }
+    }
+
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Home => "Home",
+            Self::Accounts => "Accounts",
+            Self::NewAccount => "New account",
+            Self::ExpenseCategories => "Categories",
+            Self::NewExpenseCategory => "New category",
         }
     }
 

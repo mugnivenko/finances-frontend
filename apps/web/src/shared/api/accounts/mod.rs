@@ -82,16 +82,16 @@ fn account_from(output: AccountOutput) -> Account {
 }
 
 fn create_error(error: ClientError) -> CreateAccountError {
-    let ClientError::Rpc(error) = error else {
-        return CreateAccountError::Unavailable;
+    let failure = match &error {
+        ClientError::Rpc(error) => CreateAccountFailure::from_error(error),
+        _ => None,
     };
 
-    match CreateAccountFailure::from_error(&error) {
+    match failure {
         Some(CreateAccountFailure::EmptyName) => CreateAccountError::EmptyName,
         Some(CreateAccountFailure::UnknownKind) => CreateAccountError::UnknownKind,
         Some(CreateAccountFailure::UnsupportedCurrency) => CreateAccountError::UnsupportedCurrency,
         Some(CreateAccountFailure::AlreadyExists) => CreateAccountError::AlreadyExists,
-        None if error.status >= 500 => CreateAccountError::Unavailable,
-        None => CreateAccountError::Rejected(error.message),
+        None => CreateAccountError::Repository(repository_error(CREATE, error)),
     }
 }
