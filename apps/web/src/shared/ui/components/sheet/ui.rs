@@ -1,4 +1,4 @@
-use icons::X;
+use lucide_leptos::X;
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::prelude::*;

@@ -1,4 +1,4 @@
-use icons::ChevronDown;
+use lucide_leptos::ChevronDown;
 use leptos::ev::Event;
 use leptos::prelude::*;
 use tw_merge::tw_merge;
@@ -41,7 +41,7 @@ pub fn Select(
             >
                 {children()}
             </select>
-            <ChevronDown class="col-start-1 row-start-1 justify-self-end self-center mr-3 opacity-50 pointer-events-none size-4" />
+            <ChevronDown attr:class="col-start-1 row-start-1 justify-self-end self-center mr-3 opacity-50 pointer-events-none size-4" />
         </div>
     }
 }

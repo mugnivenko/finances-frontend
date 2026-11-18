@@ -1,4 +1,4 @@
-use icons::Check;
+use lucide_leptos::Check;
 use leptos::context::Provider;
 use leptos::ev::MouseEvent;
 use leptos::prelude::*;
@@ -35,7 +35,7 @@ where
         <li role="none">
             <MenuButton role="menuitemradio" class=class attr:aria-checked=checked on:click=choose>
                 {children()}
-                <Check class="ml-auto opacity-0 size-4 text-muted-foreground group-aria-checked:opacity-100" />
+                <Check attr:class="ml-auto opacity-0 size-4 text-muted-foreground group-aria-checked:opacity-100" />
             </MenuButton>
         </li>
     }

@@ -1,4 +1,4 @@
-use icons::{ChevronRight, PanelLeft};
+use lucide_leptos::{ChevronRight, PanelLeft};
 use leptos::prelude::*;
 
 use super::super::SidebarViewModel;
@@ -25,7 +25,7 @@ pub fn SidebarMobileSheet(model: SidebarViewModel) -> impl IntoView {
         <Sheet model=model.mobile_sheet()>
             <div class="md:hidden">
                 <SheetTrigger class="size-7" variant=ButtonVariant::Ghost size=ButtonSize::Icon>
-                    <PanelLeft class="size-4" />
+                    <PanelLeft attr:class="size-4" />
                     <span class="hidden">"Toggle Sidenav"</span>
                 </SheetTrigger>
             </div>
@@ -93,7 +93,7 @@ fn SidebarGroup(model: SidebarViewModel, label: &'static str, links: &'static [A
             <details class="group/collapsible" open>
                 <summary class="flex items-center gap-2 p-2 h-8 w-full text-sm rounded-md list-none cursor-pointer select-none outline-hidden ring-sidenav-ring focus-visible:ring-2 hover:bg-sidenav-accent hover:text-sidenav-accent-foreground [&::-webkit-details-marker]:hidden">
                     <span class="flex-1 truncate">{label}</span>
-                    <ChevronRight class="size-4 shrink-0 transition-transform duration-200 group-open/collapsible:rotate-90" />
+                    <ChevronRight attr:class="size-4 shrink-0 transition-transform duration-200 group-open/collapsible:rotate-90" />
                 </summary>
                 <SidenavMenuSub>{links}</SidenavMenuSub>
             </details>

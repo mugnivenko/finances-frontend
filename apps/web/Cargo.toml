@@ -22,7 +22,6 @@ leptos_meta = { version = "0.8.0" }
 tokio = { version = "1", features = ["rt-multi-thread"], optional = true }
 wasm-bindgen = { version = "0.2.106", optional = true }
 tw_merge.workspace = true
-icons.workspace = true
 leptos_ui.workspace = true
 heck = "0.5"
 jiff = { workspace = true, features = ["serde"] }
@@ -37,6 +36,7 @@ web-sys = { version = "0.3", features = ["ToggleEvent"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"], optional = true }
 tracing-wasm = { version = "0.2", optional = true }
+lucide-leptos = { version = "3.63.0", default-features = false, features = ["arrows", "layout", "text", "home", "finance", "notifications", "accessibility", "cursors", "math"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 send_wrapper = { version = "0.6", features = ["futures"] }

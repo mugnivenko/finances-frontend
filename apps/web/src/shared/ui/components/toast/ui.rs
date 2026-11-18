@@ -3,7 +3,7 @@
     reason = "tw_merge's TwVariant derive implements Clone by hand on Copy enums"
 )]
 
-use icons::{Check, CircleAlert, Info, LoaderCircle, TriangleAlert, X};
+use lucide_leptos::{Check, CircleAlert, Info, LoaderCircle, TriangleAlert, X};
 use leptos::ev::{MouseEvent, PointerEvent};
 use leptos::prelude::*;
 use leptos_ui::variants;
@@ -189,6 +189,6 @@ fn toast_icon(variant: ToastType) -> AnyView {
         ToastType::Error => view! { <CircleAlert /> }.into_any(),
         ToastType::Warning => view! { <TriangleAlert /> }.into_any(),
         ToastType::Info => view! { <Info /> }.into_any(),
-        ToastType::Loading => view! { <LoaderCircle class="animate-spin" /> }.into_any(),
+        ToastType::Loading => view! { <LoaderCircle attr:class="animate-spin" /> }.into_any(),
     }
 }

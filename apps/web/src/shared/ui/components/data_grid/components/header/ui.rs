@@ -1,6 +1,6 @@
 use std::fmt::Display;
 
-use icons::{ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, CircleX, EyeOff, PanelLeft, PanelLeftClose};
+use lucide_leptos::{ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, CircleX, EyeOff, PanelLeft, PanelLeftClose};
 use leptos::ev::MouseEvent;
 use leptos::prelude::*;
 use tw_merge::tw_merge;
@@ -53,18 +53,18 @@ pub fn PinnableSortableHeaderCell<C: DataGridColumn>(
             view! {
             <DropdownMenuRadioGroup value=sort>
                 <DropdownMenuRadioItem value=SortDirection::Asc>
-                    <ArrowUpNarrowWide class="text-muted-foreground" />
+                    <ArrowUpNarrowWide attr:class="text-muted-foreground" />
                     <span>"Sort asc"</span>
                 </DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value=SortDirection::Desc>
-                    <ArrowDownWideNarrow class="text-muted-foreground" />
+                    <ArrowDownWideNarrow attr:class="text-muted-foreground" />
                     <span>"Sort desc"</span>
                 </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
             <Show when=sorted>
                 <DropdownMenuItem>
                     <DropdownMenuAction on:click=clear>
-                        <CircleX class="text-muted-foreground" />
+                        <CircleX attr:class="text-muted-foreground" />
                         <span>"Remove sort"</span>
                     </DropdownMenuAction>
                 </DropdownMenuItem>
@@ -76,7 +76,7 @@ pub fn PinnableSortableHeaderCell<C: DataGridColumn>(
         if pinned {
             view! {
                 <DropdownMenuAction on:click=move |_: MouseEvent| column.unpin()>
-                    <PanelLeftClose class="text-muted-foreground" />
+                    <PanelLeftClose attr:class="text-muted-foreground" />
                     <span>"Unpin from left"</span>
                 </DropdownMenuAction>
             }
@@ -84,7 +84,7 @@ pub fn PinnableSortableHeaderCell<C: DataGridColumn>(
         } else {
             view! {
                 <DropdownMenuAction on:click=move |_: MouseEvent| column.pin()>
-                    <PanelLeft class="text-muted-foreground" />
+                    <PanelLeft attr:class="text-muted-foreground" />
                     <span>"Pin to left"</span>
                 </DropdownMenuAction>
             }
@@ -97,7 +97,7 @@ pub fn PinnableSortableHeaderCell<C: DataGridColumn>(
             <DropdownMenuGroup>
                 <DropdownMenuItem>
                     <DropdownMenuAction on:click=move |_: MouseEvent| column.hide()>
-                        <EyeOff class="text-muted-foreground" />
+                        <EyeOff attr:class="text-muted-foreground" />
                         <span>"Hide column"</span>
                     </DropdownMenuAction>
                 </DropdownMenuItem>
@@ -112,7 +112,7 @@ pub fn PinnableSortableHeaderCell<C: DataGridColumn>(
                 <div class="flex flex-1 gap-1.5 items-center min-w-0">
                     <span class="truncate">{label}</span>
                 </div>
-                <ChevronDown class="shrink-0 text-muted-foreground" />
+                <ChevronDown attr:class="shrink-0 text-muted-foreground" />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
                 {sorting}

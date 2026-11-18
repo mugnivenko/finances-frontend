@@ -1,4 +1,4 @@
-use icons::Check;
+use lucide_leptos::Check;
 use leptos::ev::Event;
 use leptos::prelude::*;
 use tw_merge::tw_merge;
@@ -31,7 +31,7 @@ pub fn Checkbox(
                 prop:disabled=disabled
                 on:change=change
             />
-            <Check class="hidden col-start-1 row-start-1 pointer-events-none size-3.5 text-primary-foreground peer-checked:block" />
+            <Check attr:class="hidden col-start-1 row-start-1 pointer-events-none size-3.5 text-primary-foreground peer-checked:block" />
         </span>
     }
 }

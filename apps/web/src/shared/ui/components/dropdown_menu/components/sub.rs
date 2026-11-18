@@ -1,4 +1,4 @@
-use icons::ChevronRight;
+use lucide_leptos::ChevronRight;
 use leptos::prelude::*;
 use tw_merge::tw_merge;
 
@@ -25,7 +25,7 @@ pub fn DropdownMenuSubTrigger(children: Children, #[prop(optional, into)] class:
     view! {
         <button r#type="button" role="menuitem" aria-haspopup="menu" class=class>
             <span class="flex gap-2 items-center">{children()}</span>
-            <ChevronRight class="opacity-70 size-4" />
+            <ChevronRight attr:class="opacity-70 size-4" />
         </button>
     }
 }

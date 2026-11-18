@@ -1,4 +1,4 @@
-use icons::{ChevronsUpDown, Search};
+use lucide_leptos::{ChevronsUpDown, Search};
 use leptos::ev::Event;
 use leptos::html;
 use leptos::prelude::*;
@@ -63,12 +63,12 @@ pub fn Combobox(
                 attr:aria-describedby=error_message_id
             >
                 <span class="truncate">{label}</span>
-                <ChevronsUpDown class="ml-auto opacity-50 size-4" />
+                <ChevronsUpDown attr:class="ml-auto opacity-50 size-4" />
             </PopoverTrigger>
             <PopoverContent node_ref=node_ref align=PopoverAlign::Start class="p-0 min-h-0 w-[anchor-size(width)]" on:toggle=toggle>
                 <Command model=model.command()>
                     <div class="flex gap-2 items-center px-2 border-b">
-                        <Search class="size-4 text-muted-foreground shrink-0" />
+                        <Search attr:class="size-4 text-muted-foreground shrink-0" />
                         <CommandInput attr:placeholder=search_placeholder />
                     </div>
                     <CommandList>

@@ -1,4 +1,4 @@
-use icons::Check;
+use lucide_leptos::Check;
 use leptos::ev::MouseEvent;
 use leptos::prelude::*;
 use tw_merge::tw_merge;
@@ -62,5 +62,5 @@ fn CommandItemCheck(reserve_space: bool) -> impl IntoView {
         "ml-auto size-4 text-muted-foreground hidden group-aria-selected:block"
     };
 
-    view! { <Check class=class /> }
+    view! { <Check attr:class=class /> }
 }

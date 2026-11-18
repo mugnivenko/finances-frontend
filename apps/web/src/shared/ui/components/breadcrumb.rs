@@ -1,4 +1,4 @@
-use icons::{ChevronRight, Ellipsis};
+use lucide_leptos::{ChevronRight, Ellipsis};
 use leptos::prelude::*;
 use leptos_ui::clx;
 
@@ -43,7 +43,7 @@ pub fn BreadcrumbEllipsis(#[prop(into, optional)] class: String) -> impl IntoVie
     view! {
         <RootEllipsisBtn attr:aria-haspopup="menu" attr:aria-expanded="false" attr:data-state="closed">
             <RootEllipsis attr:role="presentation" attr:aria-hidden="true">
-                <Ellipsis class=class />
+                <Ellipsis attr:class=class />
                 <span class="hidden">More</span>
             </RootEllipsis>
             <span class="hidden">Toggle menu</span>
