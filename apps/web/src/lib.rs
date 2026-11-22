@@ -1,6 +1,5 @@
 pub mod app;
 pub mod pages;
-pub mod routes;
 pub mod shared;
 pub mod widgets;
 

@@ -23,7 +23,6 @@ impl NewExpenseCategory {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;

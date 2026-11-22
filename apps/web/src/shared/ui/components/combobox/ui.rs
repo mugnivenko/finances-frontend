@@ -1,9 +1,9 @@
-use lucide_leptos::{ChevronsUpDown, Search};
 use leptos::ev::Event;
 use leptos::html;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys::ToggleEvent;
+use lucide_leptos::{ChevronsUpDown, Search};
 use tw_merge::tw_merge;
 
 use super::ComboboxViewModel;

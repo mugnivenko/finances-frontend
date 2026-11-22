@@ -3,7 +3,7 @@ mod components;
 use leptos::prelude::*;
 
 use crate::pages::accounts::list::AccountsViewModel;
-use components::{AccountsBreadcrumbs, AccountsEmpty, AccountsError, AccountsHeader, AccountsTable};
+use components::{AccountsEmpty, AccountsError, AccountsHeader, AccountsTable};
 
 #[component]
 pub fn AccountsPage(model: AccountsViewModel) -> impl IntoView {
@@ -13,7 +13,6 @@ pub fn AccountsPage(model: AccountsViewModel) -> impl IntoView {
     let empty_state = || view! { <AccountsEmpty /> };
 
     view! {
-        <AccountsBreadcrumbs />
         <AccountsHeader />
         <Show when=loaded fallback=error_state>
             <Show when=has_accounts fallback=empty_state>

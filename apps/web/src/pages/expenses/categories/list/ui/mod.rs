@@ -3,7 +3,7 @@ mod components;
 use leptos::prelude::*;
 
 use crate::pages::expenses::categories::list::{CategoriesState, CategoriesViewModel};
-use components::{CategoriesBreadcrumbs, CategoriesEmpty, CategoriesError, CategoriesHeader, CategoriesTable};
+use components::{CategoriesEmpty, CategoriesError, CategoriesHeader, CategoriesTable};
 
 #[component]
 pub fn CategoriesPage(model: CategoriesViewModel) -> impl IntoView {
@@ -15,7 +15,6 @@ pub fn CategoriesPage(model: CategoriesViewModel) -> impl IntoView {
     };
 
     view! {
-        <CategoriesBreadcrumbs />
         <CategoriesHeader />
         {content}
     }

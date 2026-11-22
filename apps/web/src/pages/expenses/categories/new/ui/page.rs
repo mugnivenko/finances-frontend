@@ -7,7 +7,7 @@ use crate::shared::model::AppRoute;
 
 use super::CreateCategoryViewModel;
 
-use super::components::{CategoryForm, NewCategoryBreadcrumbs};
+use super::components::CategoryForm;
 
 #[component]
 pub fn NewCategoryPage<
@@ -18,7 +18,6 @@ pub fn NewCategoryPage<
     model: CreateCategoryViewModel<Repository, Notifications, Navigation>,
 ) -> impl IntoView {
     view! {
-        <NewCategoryBreadcrumbs />
         <h1 class="mb-4 text-xl font-semibold">{AppRoute::NewExpenseCategory.label()}</h1>
         <CategoryForm model />
     }

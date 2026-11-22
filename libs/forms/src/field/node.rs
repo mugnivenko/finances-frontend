@@ -376,7 +376,7 @@ mod tests {
             .await;
 
         assert_eq!(name.errors(), vec![ValidationError::Server("taken".to_owned())]);
-        assert!(account.errors().is_empty());
+        assert_eq!(account.errors(), Vec::<ValidationError>::new());
         assert!(account.invalid());
 
         name.set("Card".to_owned());

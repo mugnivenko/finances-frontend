@@ -33,7 +33,7 @@
   --warning-foreground: oklch(0.205 0 0);
   --info: oklch(0.546 0.245 262.881);
   --info-foreground: oklch(0.985 0 0);
-  --sidenav-width: 16rem;
+  --sidenav-width: 14.5rem;
   --sidenav-width-icon: 3rem;
   --sidenav: oklch(0.985 0 0);
   --sidenav-foreground: oklch(0.145 0 0);

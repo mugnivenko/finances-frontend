@@ -814,6 +814,7 @@ dependencies = [
  "derive-where",
  "forms",
  "frontend-domain",
+ "getrandom 0.4.3",
  "heck",
  "jiff",
  "keyboard-types",

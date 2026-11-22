@@ -32,10 +32,10 @@ pub fn SonnerContainer(
     #[prop(into, optional)] class: String,
     #[prop(optional)] position: SonnerPosition,
 ) -> impl IntoView {
-    let merged_class = tw_merge!("toast__container fixed z-50", class);
+    let merged_class = tw_merge!("toast__container fixed z-50 pointer-events-none", class);
 
     view! {
-        <div class=merged_class data-position=position.to_string()>
+        <div class=merged_class data-position=position.to_string() role="status" aria-live="polite">
             {children()}
         </div>
     }
@@ -50,7 +50,7 @@ pub fn SonnerList(
     #[prop(into)] expanded: Signal<bool>,
 ) -> impl IntoView {
     let merged_class = tw_merge!(
-        "group/toaster flex relative flex-col opacity-100 gap-[15px] h-[100px] w-[400px] pointer-events-none [&>*]:pointer-events-auto",
+        "group/toaster flex relative flex-col opacity-100 gap-[15px] h-[100px] w-[400px] empty:size-0 pointer-events-none [&>*]:pointer-events-auto",
         class
     );
     let expanded = move || expanded.get().to_string();

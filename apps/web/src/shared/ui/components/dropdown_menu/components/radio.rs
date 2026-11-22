@@ -1,7 +1,7 @@
-use lucide_leptos::Check;
 use leptos::context::Provider;
 use leptos::ev::MouseEvent;
 use leptos::prelude::*;
+use lucide_leptos::Check;
 use tw_merge::tw_merge;
 
 use super::MenuButton;

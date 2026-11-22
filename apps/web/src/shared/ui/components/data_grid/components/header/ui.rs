@@ -1,8 +1,8 @@
 use std::fmt::Display;
 
-use lucide_leptos::{ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, CircleX, EyeOff, PanelLeft, PanelLeftClose};
 use leptos::ev::MouseEvent;
 use leptos::prelude::*;
+use lucide_leptos::{ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, CircleX, EyeOff, PanelLeft, PanelLeftClose};
 use tw_merge::tw_merge;
 
 use crate::shared::ui::{

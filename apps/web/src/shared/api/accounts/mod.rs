@@ -10,7 +10,7 @@ use super::client::repository_error;
 
 mod dto;
 
-pub use dto::{AccountSummaryData, CurrencyData, KindData, RepositoryErrorData};
+pub use dto::{CurrencyData, KindData, RepositoryErrorData};
 
 const CREATE: &str = "accounts.create";
 const KINDS: &str = "accounts.kinds";

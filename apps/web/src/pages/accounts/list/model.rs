@@ -4,6 +4,9 @@ use strum::{Display, EnumIter};
 use domain::RepositoryError;
 use domain::accounts::AccountSummary;
 
+use crate::shared::model::AppRoute;
+use crate::widgets::header::{BreadcrumbsViewModel, Crumb};
+
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Display, EnumIter)]
 pub enum AccountColumn {
     Name,
@@ -31,6 +34,13 @@ enum Accounts<'a> {
 }
 
 #[derive(Clone, Copy)]
+pub struct AccountsViewModelDeps {
+    pub accounts: Signal<Option<Result<Vec<AccountSummary>, RepositoryError>>>,
+    pub refetch: Callback<()>,
+    pub breadcrumbs: BreadcrumbsViewModel,
+}
+
+#[derive(Clone, Copy)]
 pub struct AccountsViewModel {
     accounts: Signal<Option<Result<Vec<AccountSummary>, RepositoryError>>>,
     refetch: Callback<()>,
@@ -38,7 +48,15 @@ pub struct AccountsViewModel {
 
 impl AccountsViewModel {
     #[must_use]
-    pub fn new(accounts: Signal<Option<Result<Vec<AccountSummary>, RepositoryError>>>, refetch: Callback<()>) -> Self {
+    pub fn new(deps: AccountsViewModelDeps) -> Self {
+        let AccountsViewModelDeps {
+            accounts,
+            refetch,
+            breadcrumbs,
+        } = deps;
+
+        breadcrumbs.set_trail(vec![Crumb::page(AppRoute::Accounts.label())]);
+
         Self { accounts, refetch }
     }
 
@@ -116,8 +134,35 @@ mod tests {
         ]
     }
 
+    impl Default for AccountsViewModelDeps {
+        fn default() -> Self {
+            Self {
+                accounts: Signal::stored(None),
+                refetch: Callback::new(|()| {}),
+                breadcrumbs: BreadcrumbsViewModel::new(),
+            }
+        }
+    }
+
     fn model(state: Option<Result<Vec<AccountSummary>, RepositoryError>>) -> AccountsViewModel {
-        AccountsViewModel::new(Signal::stored(state), Callback::new(|()| {}))
+        AccountsViewModel::new(AccountsViewModelDeps {
+            accounts: Signal::stored(state),
+            ..AccountsViewModelDeps::default()
+        })
+    }
+
+    #[test]
+    fn sets_breadcrumbs() {
+        let _owner = owner();
+        let breadcrumbs = BreadcrumbsViewModel::new();
+
+        let _model = AccountsViewModel::new(AccountsViewModelDeps {
+            breadcrumbs,
+            ..AccountsViewModelDeps::default()
+        });
+
+        let labels: Vec<String> = breadcrumbs.trail().into_iter().map(|crumb| crumb.label).collect();
+        assert_eq!(labels, ["Accounts"]);
     }
 
     fn names(model: AccountsViewModel) -> Vec<String> {
@@ -157,9 +202,9 @@ mod tests {
     #[test]
     fn storage_failure_shows_generic_message() {
         let _owner = owner();
-        let model = model(Some(Err(RepositoryError::Storage(std::sync::Arc::from(
-            Box::<dyn std::error::Error + Send + Sync>::from("boom"),
-        )))));
+        let model = model(Some(Err(RepositoryError::Storage(std::sync::Arc::from(Box::<
+            dyn std::error::Error + Send + Sync,
+        >::from("boom"))))));
 
         assert!(model.is_failed().get());
         assert!(!model.is_empty().get());
@@ -180,7 +225,10 @@ mod tests {
     fn retry_refetches() {
         let _owner = owner();
         let calls = RwSignal::new(0);
-        let model = AccountsViewModel::new(Signal::stored(None), Callback::new(move |()| calls.update(|calls| *calls += 1)));
+        let model = AccountsViewModel::new(AccountsViewModelDeps {
+            refetch: Callback::new(move |()| calls.update(|calls| *calls += 1)),
+            ..AccountsViewModelDeps::default()
+        });
 
         model.retry();
 

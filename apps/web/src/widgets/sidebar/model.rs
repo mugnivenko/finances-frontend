@@ -2,15 +2,22 @@ use crate::shared::model::AppRoute;
 use crate::shared::ui::{CloseButton, SheetOptions, SheetViewModel, SidenavViewModel};
 
 #[derive(Clone, Copy)]
+pub enum NavIcon {
+    Overview,
+    Expenses,
+    Accounts,
+}
+
+#[derive(Clone, Copy)]
 pub enum NavItem {
-    Link(AppRoute),
-    Group(&'static str, &'static [AppRoute]),
+    Link(AppRoute, NavIcon),
+    Group(AppRoute, NavIcon, &'static [AppRoute]),
 }
 
 pub const ITEMS: [NavItem; 3] = [
-    NavItem::Link(AppRoute::Home),
-    NavItem::Link(AppRoute::Accounts),
-    NavItem::Group("Expenses", &[AppRoute::ExpenseCategories]),
+    NavItem::Link(AppRoute::Home, NavIcon::Overview),
+    NavItem::Group(AppRoute::Expenses, NavIcon::Expenses, &[AppRoute::ExpenseCategories]),
+    NavItem::Link(AppRoute::Accounts, NavIcon::Accounts),
 ];
 
 #[derive(Clone, Copy)]
@@ -43,6 +50,11 @@ impl SidebarViewModel {
     pub fn close_mobile(self) {
         self.mobile_sheet.close();
     }
+
+    #[must_use]
+    pub fn is_collapsed(self) -> bool {
+        !self.desktop.is_open()
+    }
 }
 
 impl Default for SidebarViewModel {
@@ -62,6 +74,16 @@ mod tests {
         let model = SidebarViewModel::new();
 
         assert!(model.desktop().is_open_untracked());
+    }
+
+    #[test]
+    fn is_collapsed_after_desktop_toggle() {
+        let _owner = owner();
+        let model = SidebarViewModel::new();
+
+        model.desktop().toggle();
+
+        assert!(model.is_collapsed());
     }
 
     #[test]

@@ -12,6 +12,7 @@ use domain::expenses::categories::{
 
 use crate::shared::lib::{Navigator, Notifier};
 use crate::shared::model::AppRoute;
+use crate::widgets::header::{BreadcrumbsViewModel, Crumb};
 
 #[derive(Form, Clone, Default, Debug, PartialEq)]
 pub struct CreateCategory {
@@ -19,6 +20,13 @@ pub struct CreateCategory {
     pub name: String,
     #[validate(required, max_length = ExpenseCategoryDescription::MAX_LENGTH)]
     pub description: String,
+}
+
+pub struct CreateCategoryViewModelDeps<Repository, Notifications, Navigation> {
+    pub repository: Repository,
+    pub notifier: Notifications,
+    pub navigator: Navigation,
+    pub breadcrumbs: BreadcrumbsViewModel,
 }
 
 #[derive_where(Clone, Copy)]
@@ -37,7 +45,20 @@ impl<Repository: ExpenseCategoryRepository + Clone + Send + Sync + 'static, Noti
     CreateCategoryViewModel<Repository, Notifications, Navigation>
 {
     #[must_use]
-    pub fn new(repository: Repository, notifier: Notifications, navigator: Navigation) -> Self {
+    pub fn new(deps: CreateCategoryViewModelDeps<Repository, Notifications, Navigation>) -> Self {
+        let CreateCategoryViewModelDeps {
+            repository,
+            notifier,
+            navigator,
+            breadcrumbs,
+        } = deps;
+
+        breadcrumbs.set_trail(vec![
+            Crumb::link(AppRoute::Expenses.label(), AppRoute::Expenses.path()),
+            Crumb::link(AppRoute::ExpenseCategories.label(), AppRoute::ExpenseCategories.path()),
+            Crumb::page(AppRoute::NewExpenseCategory.label()),
+        ]);
+
         Self {
             form: form(CreateCategory::default()),
             repository: StoredValue::new(repository),
@@ -92,9 +113,7 @@ impl<Repository: ExpenseCategoryRepository + Clone + Send + Sync + 'static, Noti
             CreateExpenseCategoryError::Description(ExpenseCategoryDescriptionError::TooLong) => {
                 (form.description, ValidationError::MaxLength(ExpenseCategoryDescription::MAX_LENGTH))
             }
-            CreateExpenseCategoryError::AlreadyExists => {
-                (form.name, ValidationError::Custom("A category with this name already exists"))
-            }
+            CreateExpenseCategoryError::AlreadyExists => (form.name, ValidationError::Custom("A category with this name already exists")),
             CreateExpenseCategoryError::Repository(error) => {
                 self.notifier.repository_error(&error);
                 return None;
@@ -192,13 +211,29 @@ mod tests {
     }
 
     type Model = CreateCategoryViewModel<FakeRepository, FakeNotifier, FakeNavigator>;
+    type Deps = CreateCategoryViewModelDeps<FakeRepository, FakeNotifier, FakeNavigator>;
+
+    impl Default for Deps {
+        fn default() -> Self {
+            Self {
+                repository: FakeRepository::default(),
+                notifier: FakeNotifier::new(),
+                navigator: FakeNavigator::new(),
+                breadcrumbs: BreadcrumbsViewModel::new(),
+            }
+        }
+    }
 
     fn failing(failure: CreateExpenseCategoryError, notifier: FakeNotifier, navigator: FakeNavigator) -> Model {
-        let repository = FakeRepository {
-            failure: Some(failure),
-            ..FakeRepository::default()
-        };
-        CreateCategoryViewModel::new(repository, notifier, navigator)
+        CreateCategoryViewModel::new(Deps {
+            repository: FakeRepository {
+                failure: Some(failure),
+                ..FakeRepository::default()
+            },
+            notifier,
+            navigator,
+            ..Deps::default()
+        })
     }
 
     fn fill(model: &Model) -> NewExpenseCategory {
@@ -228,7 +263,10 @@ mod tests {
     async fn empty_form_is_not_submitted() {
         run(async || {
             let repository = FakeRepository::default();
-            let model = CreateCategoryViewModel::new(repository.clone(), FakeNotifier::new(), FakeNavigator::new());
+            let model = CreateCategoryViewModel::new(Deps {
+                repository: repository.clone(),
+                ..Deps::default()
+            });
 
             model.submit();
             settle().await;
@@ -245,7 +283,12 @@ mod tests {
             let repository = FakeRepository::default();
             let notifier = FakeNotifier::new();
             let navigator = FakeNavigator::new();
-            let model = CreateCategoryViewModel::new(repository.clone(), notifier, navigator);
+            let model = CreateCategoryViewModel::new(Deps {
+                repository: repository.clone(),
+                notifier,
+                navigator,
+                ..Deps::default()
+            });
             let category = fill(&model);
 
             model.submit();
@@ -362,10 +405,27 @@ mod tests {
     fn cancel_navigates_to_categories() {
         let _owner = owner();
         let navigator = FakeNavigator::new();
-        let model = CreateCategoryViewModel::new(FakeRepository::default(), FakeNotifier::new(), navigator);
+        let model = CreateCategoryViewModel::new(Deps {
+            navigator,
+            ..Deps::default()
+        });
 
         model.cancel();
 
         assert!(navigator.visited.get_untracked() == vec![AppRoute::ExpenseCategories]);
+    }
+
+    #[test]
+    fn sets_breadcrumbs() {
+        let _owner = owner();
+        let breadcrumbs = BreadcrumbsViewModel::new();
+
+        let _model = CreateCategoryViewModel::new(Deps {
+            breadcrumbs,
+            ..Deps::default()
+        });
+
+        let labels: Vec<String> = breadcrumbs.trail().into_iter().map(|crumb| crumb.label).collect();
+        assert_eq!(labels, ["Expenses", "Categories", "New category"]);
     }
 }

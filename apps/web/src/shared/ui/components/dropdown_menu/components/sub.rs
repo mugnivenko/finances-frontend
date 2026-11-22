@@ -1,5 +1,5 @@
-use lucide_leptos::ChevronRight;
 use leptos::prelude::*;
+use lucide_leptos::ChevronRight;
 use tw_merge::tw_merge;
 
 use super::MenuButton;

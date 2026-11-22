@@ -87,7 +87,12 @@ pub fn SidenavWrapper(model: SidenavViewModel, #[prop(into, optional)] class: St
 }
 
 #[component]
-pub fn SidenavLink(children: Children, #[prop(into)] href: String, #[prop(optional, into)] class: String) -> impl IntoView {
+pub fn SidenavLink(
+    children: Children,
+    #[prop(into)] href: String,
+    #[prop(optional, into)] class: String,
+    #[prop(optional)] exact: bool,
+) -> impl IntoView {
     let merged_class = tw_merge!(
         "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left outline-hidden ring-sidenav-ring transition-[width,height,padding] focus-visible:ring-2 active:bg-sidenav-accent active:text-sidenav-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidenav=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-[current=page]:bg-sidenav-accent aria-[current=page]:font-semibold aria-[current=page]:text-sidenav-accent-foreground data-[state=open]:hover:bg-sidenav-accent data-[state=open]:hover:text-sidenav-accent-foreground group-data-[collapsible=Icon]:size-8! group-data-[collapsible=Icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidenav-accent hover:text-sidenav-accent-foreground h-8 text-sm",
         class
@@ -99,7 +104,7 @@ pub fn SidenavLink(children: Children, #[prop(into)] href: String, #[prop(option
     let href_clone = href.clone();
     let is_active = move || {
         let path = location.pathname.get();
-        path == href_clone || path.starts_with(&format!("{href_clone}/"))
+        path == href_clone || (!exact && path.starts_with(&format!("{href_clone}/")))
     };
 
     let aria_current = move || if is_active() { "page" } else { "false" };

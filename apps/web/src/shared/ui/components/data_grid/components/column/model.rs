@@ -119,7 +119,7 @@ impl<C: DataGridColumn> DataGridColumnViewModel<C> {
 
     #[must_use]
     pub fn sort_direction(self) -> SortDirection {
-        self.sort().map(|sort| sort.get()).unwrap_or_default()
+        self.sort().map_or_default(|sort| sort.get())
     }
 
     #[must_use]

@@ -1,6 +1,6 @@
-use lucide_leptos::Check;
 use leptos::ev::Event;
 use leptos::prelude::*;
+use lucide_leptos::Check;
 use tw_merge::tw_merge;
 
 #[component]

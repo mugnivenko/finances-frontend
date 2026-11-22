@@ -4,6 +4,9 @@ use strum::{Display, EnumIter};
 use domain::RepositoryError;
 use domain::expenses::categories::ExpenseCategory;
 
+use crate::shared::model::AppRoute;
+use crate::widgets::header::{BreadcrumbsViewModel, Crumb};
+
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Display, EnumIter)]
 pub enum CategoryColumn {
     Name,
@@ -31,6 +34,13 @@ pub enum CategoriesState {
 }
 
 #[derive(Clone, Copy)]
+pub struct CategoriesViewModelDeps {
+    pub categories: Signal<Option<Result<Vec<ExpenseCategory>, RepositoryError>>>,
+    pub refetch: Callback<()>,
+    pub breadcrumbs: BreadcrumbsViewModel,
+}
+
+#[derive(Clone, Copy)]
 pub struct CategoriesViewModel {
     categories: Signal<Option<Result<Vec<ExpenseCategory>, RepositoryError>>>,
     refetch: Callback<()>,
@@ -38,7 +48,18 @@ pub struct CategoriesViewModel {
 
 impl CategoriesViewModel {
     #[must_use]
-    pub fn new(categories: Signal<Option<Result<Vec<ExpenseCategory>, RepositoryError>>>, refetch: Callback<()>) -> Self {
+    pub fn new(deps: CategoriesViewModelDeps) -> Self {
+        let CategoriesViewModelDeps {
+            categories,
+            refetch,
+            breadcrumbs,
+        } = deps;
+
+        breadcrumbs.set_trail(vec![
+            Crumb::link(AppRoute::Expenses.label(), AppRoute::Expenses.path()),
+            Crumb::page(AppRoute::ExpenseCategories.label()),
+        ]);
+
         Self { categories, refetch }
     }
 
@@ -82,8 +103,35 @@ mod tests {
     use super::*;
     use crate::shared::lib::testing::owner;
 
+    impl Default for CategoriesViewModelDeps {
+        fn default() -> Self {
+            Self {
+                categories: Signal::stored(None),
+                refetch: Callback::new(|()| {}),
+                breadcrumbs: BreadcrumbsViewModel::new(),
+            }
+        }
+    }
+
     fn model(state: Option<Result<Vec<ExpenseCategory>, RepositoryError>>) -> CategoriesViewModel {
-        CategoriesViewModel::new(Signal::stored(state), Callback::new(|()| {}))
+        CategoriesViewModel::new(CategoriesViewModelDeps {
+            categories: Signal::stored(state),
+            ..CategoriesViewModelDeps::default()
+        })
+    }
+
+    #[test]
+    fn sets_breadcrumbs() {
+        let _owner = owner();
+        let breadcrumbs = BreadcrumbsViewModel::new();
+
+        let _model = CategoriesViewModel::new(CategoriesViewModelDeps {
+            breadcrumbs,
+            ..CategoriesViewModelDeps::default()
+        });
+
+        let labels: Vec<String> = breadcrumbs.trail().into_iter().map(|crumb| crumb.label).collect();
+        assert_eq!(labels, ["Expenses", "Categories"]);
     }
 
     #[test]
@@ -138,7 +186,10 @@ mod tests {
     fn retry_refetches() {
         let _owner = owner();
         let calls = RwSignal::new(0);
-        let model = CategoriesViewModel::new(Signal::stored(None), Callback::new(move |()| calls.update(|calls| *calls += 1)));
+        let model = CategoriesViewModel::new(CategoriesViewModelDeps {
+            refetch: Callback::new(move |()| calls.update(|calls| *calls += 1)),
+            ..CategoriesViewModelDeps::default()
+        });
 
         model.retry();
 

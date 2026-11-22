@@ -8,6 +8,8 @@ use domain::accounts::{AccountRepository, CreateAccountError, KindInfo, NewAccou
 use domain::shared::currency::CurrencyInfo;
 
 use crate::shared::lib::Notifier;
+use crate::shared::model::AppRoute;
+use crate::widgets::header::{BreadcrumbsViewModel, Crumb};
 
 #[derive(Form, Clone, Default, Debug, PartialEq)]
 pub struct CreateAccount {
@@ -29,6 +31,14 @@ impl From<CreateAccount> for NewAccount {
     }
 }
 
+pub struct CreateAccountViewModelDeps<Repository, Notifications> {
+    pub repository: Repository,
+    pub currencies: Vec<CurrencyInfo>,
+    pub kinds: Vec<KindInfo>,
+    pub notifier: Notifications,
+    pub breadcrumbs: BreadcrumbsViewModel,
+}
+
 #[derive_where(Clone, Copy)]
 pub struct CreateAccountViewModel<Repository: AccountRepository + Send + Sync + 'static, Notifications: Notifier> {
     form: CreateAccountForm,
@@ -42,7 +52,20 @@ impl<Repository: AccountRepository + Clone + Send + Sync + 'static, Notification
     CreateAccountViewModel<Repository, Notifications>
 {
     #[must_use]
-    pub fn new(repository: Repository, currencies: Vec<CurrencyInfo>, kinds: Vec<KindInfo>, notifier: Notifications) -> Self {
+    pub fn new(deps: CreateAccountViewModelDeps<Repository, Notifications>) -> Self {
+        let CreateAccountViewModelDeps {
+            repository,
+            currencies,
+            kinds,
+            notifier,
+            breadcrumbs,
+        } = deps;
+
+        breadcrumbs.set_trail(vec![
+            Crumb::link(AppRoute::Accounts.label(), AppRoute::Accounts.path()),
+            Crumb::page(AppRoute::NewAccount.label()),
+        ]);
+
         Self {
             form: form(CreateAccount::default()),
             repository: StoredValue::new(repository),
@@ -173,6 +196,20 @@ mod tests {
         }
     }
 
+    type Deps = CreateAccountViewModelDeps<FakeRepository, FakeNotifier>;
+
+    impl Default for Deps {
+        fn default() -> Self {
+            Self {
+                repository: FakeRepository::default(),
+                currencies: currencies(),
+                kinds: kinds(),
+                notifier: FakeNotifier::new(),
+                breadcrumbs: BreadcrumbsViewModel::new(),
+            }
+        }
+    }
+
     fn fill(model: &CreateAccountViewModel<FakeRepository, FakeNotifier>) {
         model.form().name.set("Cash".to_owned());
         model.form().kind.set("cash".to_owned());
@@ -199,11 +236,28 @@ mod tests {
         LocalSet::new().run_until(test()).await;
     }
 
+    #[test]
+    fn sets_breadcrumbs() {
+        let _owner = owner();
+        let breadcrumbs = BreadcrumbsViewModel::new();
+
+        let _model = CreateAccountViewModel::new(Deps {
+            breadcrumbs,
+            ..Deps::default()
+        });
+
+        let labels: Vec<String> = breadcrumbs.trail().into_iter().map(|crumb| crumb.label).collect();
+        assert_eq!(labels, ["Accounts", "New account"]);
+    }
+
     #[tokio::test]
     async fn empty_form_is_not_submitted() {
         run(async || {
             let repository = FakeRepository::default();
-            let model = CreateAccountViewModel::new(repository.clone(), currencies(), kinds(), FakeNotifier::new());
+            let model = CreateAccountViewModel::new(Deps {
+                repository: repository.clone(),
+                ..Deps::default()
+            });
 
             model.submit();
             settle().await;
@@ -219,7 +273,11 @@ mod tests {
         run(async || {
             let repository = FakeRepository::default();
             let notifier = FakeNotifier::new();
-            let model = CreateAccountViewModel::new(repository.clone(), currencies(), kinds(), notifier);
+            let model = CreateAccountViewModel::new(Deps {
+                repository: repository.clone(),
+                notifier,
+                ..Deps::default()
+            });
             fill(&model);
 
             model.submit();
@@ -242,15 +300,13 @@ mod tests {
     #[tokio::test]
     async fn existing_name_lands_on_name_field() {
         run(async || {
-            let model = CreateAccountViewModel::new(
-                FakeRepository {
+            let model = CreateAccountViewModel::new(Deps {
+                repository: FakeRepository {
                     failure: Some(CreateAccountError::AlreadyExists),
                     ..FakeRepository::default()
                 },
-                currencies(),
-                kinds(),
-                FakeNotifier::new(),
-            );
+                ..Deps::default()
+            });
             fill(&model);
 
             model.submit();
@@ -270,8 +326,8 @@ mod tests {
     async fn storage_failure_notifies_without_form_errors() {
         run(async || {
             let notifier = FakeNotifier::new();
-            let model = CreateAccountViewModel::new(
-                FakeRepository {
+            let model = CreateAccountViewModel::new(Deps {
+                repository: FakeRepository {
                     failure: Some(CreateAccountError::Repository(RepositoryError::Storage(Arc::from(Box::<
                         dyn std::error::Error + Send + Sync,
                     >::from(
@@ -279,10 +335,9 @@ mod tests {
                     ))))),
                     ..FakeRepository::default()
                 },
-                currencies(),
-                kinds(),
                 notifier,
-            );
+                ..Deps::default()
+            });
             fill(&model);
 
             model.submit();
@@ -298,15 +353,14 @@ mod tests {
     async fn unavailable_service_notifies_without_form_errors() {
         run(async || {
             let notifier = FakeNotifier::new();
-            let model = CreateAccountViewModel::new(
-                FakeRepository {
+            let model = CreateAccountViewModel::new(Deps {
+                repository: FakeRepository {
                     failure: Some(CreateAccountError::Repository(RepositoryError::Unavailable)),
                     ..FakeRepository::default()
                 },
-                currencies(),
-                kinds(),
                 notifier,
-            );
+                ..Deps::default()
+            });
             fill(&model);
 
             model.submit();

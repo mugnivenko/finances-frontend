@@ -1,3 +1,3 @@
 mod categories;
 
-pub use categories::{ExpenseCategoryData, ExpenseCategoryRepositoryImpl};
+pub use categories::ExpenseCategoryRepositoryImpl;

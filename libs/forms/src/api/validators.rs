@@ -9,17 +9,14 @@ pub enum ValidationError {
 
 pub type Validator<T> = Box<dyn Fn(&T) -> Option<ValidationError> + Send + Sync>;
 
-#[must_use]
 pub fn required<T: AsRef<str> + 'static>() -> Validator<T> {
     Box::new(|value: &T| value.as_ref().trim().is_empty().then_some(ValidationError::Required))
 }
 
-#[must_use]
 pub fn min_length<T: AsRef<str> + 'static>(min: usize) -> Validator<T> {
     Box::new(move |value: &T| (value.as_ref().chars().count() < min).then_some(ValidationError::MinLength(min)))
 }
 
-#[must_use]
 pub fn max_length<T: AsRef<str> + 'static>(max: usize) -> Validator<T> {
     Box::new(move |value: &T| (value.as_ref().chars().count() > max).then_some(ValidationError::MaxLength(max)))
 }

@@ -13,10 +13,6 @@ use domain::expenses::categories::{
 use crate::shared::api::ApiClient;
 use crate::shared::api::client::repository_error;
 
-mod dto;
-
-pub use dto::ExpenseCategoryData;
-
 const CREATE: &str = "expenses.categories.create";
 const LIST: &str = "expenses.categories.list";
 

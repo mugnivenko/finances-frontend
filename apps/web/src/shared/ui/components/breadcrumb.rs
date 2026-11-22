@@ -1,6 +1,6 @@
-use lucide_leptos::{ChevronRight, Ellipsis};
 use leptos::prelude::*;
 use leptos_ui::clx;
+use lucide_leptos::{ChevronRight, Ellipsis};
 
 clx! {Breadcrumb, nav, ""}
 clx! {BreadcrumbList, ol, "flex flex-wrap gap-1 items-center text-sm break-words sm:gap-2 text-muted-foreground"}

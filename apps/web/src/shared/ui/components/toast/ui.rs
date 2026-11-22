@@ -3,10 +3,10 @@
     reason = "tw_merge's TwVariant derive implements Clone by hand on Copy enums"
 )]
 
-use lucide_leptos::{Check, CircleAlert, Info, LoaderCircle, TriangleAlert, X};
 use leptos::ev::{MouseEvent, PointerEvent};
 use leptos::prelude::*;
 use leptos_ui::variants;
+use lucide_leptos::{Check, CircleAlert, Info, LoaderCircle, TriangleAlert, X};
 
 use super::{ToastType, ToastViewModel};
 use components::{
@@ -88,6 +88,7 @@ pub fn Toast(
     let offscreen = move || toast.offscreen().to_string();
     let swiping = move || toast.swiping().to_string();
     let shown = move || visible.get().to_string();
+    let role = move || matches!(toast.variant(), ToastType::Error).then_some("alert");
 
     let start_swipe = move |event: PointerEvent| {
         toast.start_swipe(f64::from(event.client_x()), f64::from(event.client_y()), event.time_stamp());
@@ -109,6 +110,7 @@ pub fn Toast(
             attr:data-offscreen=offscreen
             attr:data-swiping=swiping
             attr:data-visible=shown
+            attr:role=role
             on:pointerdown=start_swipe
             on:pointermove=move_swipe
             on:pointerup=end_swipe

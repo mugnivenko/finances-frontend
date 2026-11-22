@@ -1,5 +1,3 @@
-#![expect(clippy::must_use_candidate, reason = "Leptos #[component] drops #[must_use]")]
-
 mod list;
 mod new;
 
