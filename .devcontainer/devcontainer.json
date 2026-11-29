@@ -14,7 +14,9 @@
 	"appPort": [9020, 3001],
 
 	"containerEnv": {
-		"LEPTOS_SITE_ADDR": "0.0.0.0:9020"
+		"LEPTOS_SITE_ADDR": "0.0.0.0:9020",
+		"CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER": "wasm-bindgen-test-runner",
+		"CHROMEDRIVER": "/usr/bin/chromedriver"
 	},
 
 	"mounts": [

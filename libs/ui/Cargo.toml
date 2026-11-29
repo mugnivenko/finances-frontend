@@ -20,4 +20,7 @@ web-sys = { version = "0.3", features = ["ToggleEvent"] }
 
 [dev-dependencies]
 any_spawner = { version = "0.3", features = ["tokio"] }
+leptos = { workspace = true, features = ["csr"] }
 tokio = { version = "1", features = ["macros", "rt"] }
+wasm-bindgen-test = "0.3"
+web-sys = { version = "0.3", features = ["KeyboardEvent", "KeyboardEventInit", "NodeList"] }

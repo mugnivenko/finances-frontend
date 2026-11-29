@@ -18,3 +18,4 @@ pub mod sonner;
 pub mod spinner;
 pub mod table;
 pub mod toast;
+pub mod toggle_group;
