@@ -1362,10 +1362,12 @@ checksum = "14ed8250fe4472173a765b89fea4b46f2c4aa12adc12a3e310f1dc6c108e041b"
 dependencies = [
  "jiff-core",
  "jiff-static",
+ "js-sys",
  "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -3435,8 +3437,11 @@ name = "ui"
 version = "0.1.0"
 dependencies = [
  "any_spawner",
+ "fake",
  "forms",
+ "getrandom 0.4.3",
  "heck",
+ "jiff",
  "keyboard-types",
  "leptos",
  "leptos_router",

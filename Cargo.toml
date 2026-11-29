@@ -10,6 +10,7 @@ edition = "2024"
 contracts = { path = "../backend/libs/contracts" }
 derive-where = "1.7.0"
 domain = { package = "frontend-domain", path = "libs/domain" }
+fake = { git = "https://github.com/mugnivenko/fake-rs", branch = "jiff", features = ["jiff"] }
 forms = { path = "libs/forms" }
 jiff = { version = "0.2", default-features = false, features = ["std"] }
 leptos = "0.8.0"
