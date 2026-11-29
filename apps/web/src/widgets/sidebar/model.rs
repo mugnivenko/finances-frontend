@@ -1,5 +1,5 @@
 use crate::shared::model::AppRoute;
-use crate::shared::ui::{CloseButton, SheetOptions, SheetViewModel, SidenavViewModel};
+use ui::{CloseButton, SheetOptions, SheetViewModel, SidenavViewModel};
 
 #[derive(Clone, Copy)]
 pub enum NavIcon {

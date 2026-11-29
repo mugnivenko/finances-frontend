@@ -7,7 +7,7 @@ use leptos_router::components::{Router, Routes};
 use crate::widgets::header::{AppHeader, BreadcrumbsViewModel};
 use crate::widgets::sidebar::{Sidebar, SidebarViewModel};
 
-use crate::shared::ui::{SidenavInset, SidenavWrapper, SonnerOptions, SonnerPosition, SonnerToaster, SonnerViewModel};
+use ui::{SidenavInset, SidenavWrapper, SonnerOptions, SonnerPosition, SonnerToaster, SonnerViewModel};
 
 mod providers;
 mod routes;

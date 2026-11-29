@@ -5,7 +5,7 @@ use domain::accounts::AccountSummary;
 
 use super::AccountRow;
 use crate::pages::accounts::list::{AccountColumn, AccountsViewModel};
-use crate::shared::ui::{Table, TableBody, TableHead, TableHeader, TableRow, TableWrapper};
+use ui::{Table, TableBody, TableHead, TableHeader, TableRow, TableWrapper};
 
 #[component]
 pub fn AccountsTable(model: AccountsViewModel) -> impl IntoView {

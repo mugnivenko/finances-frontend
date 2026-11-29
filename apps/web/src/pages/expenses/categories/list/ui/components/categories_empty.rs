@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::shared::model::AppRoute;
-use crate::shared::ui::Button;
+use ui::Button;
 
 #[component]
 pub fn CategoriesEmpty() -> impl IntoView {

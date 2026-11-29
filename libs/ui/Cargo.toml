@@ -1,0 +1,23 @@
+[package]
+name = "ui"
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+forms.workspace = true
+heck = "0.5"
+keyboard-types = "0.8.3"
+leptos.workspace = true
+leptos_router = { version = "0.8.0" }
+leptos_ui.workspace = true
+lucide-leptos = { version = "3.63.0", default-features = false, features = ["arrows", "layout", "text", "home", "finance", "notifications", "accessibility", "cursors", "math"] }
+strum = { version = "0.28.0", features = ["derive"] }
+tw_merge.workspace = true
+web-sys = { version = "0.3", features = ["ToggleEvent"] }
+
+[dev-dependencies]
+any_spawner = { version = "0.3", features = ["tokio"] }
+tokio = { version = "1", features = ["macros", "rt"] }

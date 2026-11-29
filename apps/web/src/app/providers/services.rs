@@ -1,4 +1,4 @@
-use crate::shared::ui::SonnerViewModel;
+use ui::SonnerViewModel;
 use crate::widgets::header::BreadcrumbsViewModel;
 
 #[derive(Clone, Copy)]

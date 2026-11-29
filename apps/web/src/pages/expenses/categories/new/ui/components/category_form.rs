@@ -6,7 +6,7 @@ use domain::expenses::categories::ExpenseCategoryRepository;
 
 use super::super::super::model::{CreateCategory, CreateCategoryViewModel};
 use crate::shared::lib::{Navigator, Notifier};
-use crate::shared::ui::{Button, ButtonVariant, FormErrors, FormField, Spinner};
+use ui::{Button, ButtonVariant, FormErrors, FormField, Spinner};
 
 #[component]
 pub fn CategoryForm<

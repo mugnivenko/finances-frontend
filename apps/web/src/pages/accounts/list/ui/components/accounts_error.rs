@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::pages::accounts::list::AccountsViewModel;
-use crate::shared::ui::Button;
+use ui::Button;
 
 #[component]
 pub fn AccountsError(model: AccountsViewModel) -> impl IntoView {

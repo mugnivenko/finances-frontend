@@ -4,7 +4,7 @@ use strum::IntoEnumIterator;
 use domain::expenses::categories::ExpenseCategory;
 
 use crate::pages::expenses::categories::list::CategoryColumn;
-use crate::shared::ui::{TableCell, TableRow};
+use ui::{TableCell, TableRow};
 
 #[component]
 pub fn CategoryRow(category: ExpenseCategory) -> impl IntoView {

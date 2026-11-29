@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use crate::shared::ui::{Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator};
+use ui::{Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator};
 use crate::widgets::header::{BreadcrumbsViewModel, Crumb};
 
 #[component]

@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::pages::expenses::categories::list::CategoriesViewModel;
-use crate::shared::ui::Button;
+use ui::Button;
 
 #[component]
 pub fn CategoriesError(model: CategoriesViewModel) -> impl IntoView {

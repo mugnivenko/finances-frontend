@@ -4,7 +4,7 @@ use lucide_leptos::{ChevronDown, House, PanelLeft, Receipt, Wallet};
 use super::super::SidebarViewModel;
 use super::super::model::{ITEMS, NavIcon, NavItem};
 use crate::shared::model::AppRoute;
-use crate::shared::ui::{
+use ui::{
     ButtonSize, ButtonVariant, Sheet, SheetContent, SheetDirection, SheetTrigger, Sidenav, SidenavContent, SidenavGroup,
     SidenavGroupContent, SidenavHeader, SidenavLink, SidenavMenu, SidenavMenuItem, SidenavMenuSub, SidenavMenuSubButton,
     SidenavMenuSubItem, SidenavTrigger,

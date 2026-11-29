@@ -15,6 +15,7 @@ jiff = { version = "0.2", default-features = false, features = ["std"] }
 leptos = "0.8.0"
 tw_merge = { version = "0.1.22", features = ["variant"] }
 leptos_ui = "0.3.22"
+ui = { path = "libs/ui" }
 
 [patch.crates-io]
 orpc = { git = "https://github.com/mugnivenko/orpc-rs", branch = "wasm-support" }

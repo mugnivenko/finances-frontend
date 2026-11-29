@@ -1,5 +1,5 @@
 use crate::shared::lib::Notifier;
-use crate::shared::ui::{SonnerViewModel, ToastType};
+use ui::{SonnerViewModel, ToastType};
 
 impl Notifier for SonnerViewModel {
     fn success(self, title: &str, description: &str) {

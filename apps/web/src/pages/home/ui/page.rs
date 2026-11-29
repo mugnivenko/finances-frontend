@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::pages::home::HomeViewModel;
-use crate::shared::ui::Button;
+use ui::Button;
 
 #[component]
 pub fn HomePage(model: HomeViewModel) -> impl IntoView {

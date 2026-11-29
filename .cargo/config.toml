@@ -6,4 +6,4 @@ lint-client = "clippy -p frontend --lib --features hydrate --target wasm32-unkno
 lint-libs = "clippy -p forms -p forms_macros --tests"
 test-server = "test -p frontend --features ssr"
 test-client = "test -p frontend --lib --features hydrate"
-test-libs = "test -p forms -p forms_macros"
+test-libs = "test -p forms -p forms_macros -p ui"

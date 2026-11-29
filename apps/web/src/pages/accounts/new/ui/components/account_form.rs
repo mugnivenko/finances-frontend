@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::super::super::{CreateAccount, CreateAccountViewModel};
 use crate::shared::lib::Notifier;
 use crate::shared::model::AppRoute;
-use crate::shared::ui::{Button, ButtonVariant, FormCombobox, FormErrors, FormField, FormSelect, ListOption, Spinner};
+use ui::{Button, ButtonVariant, FormCombobox, FormErrors, FormField, FormSelect, ListOption, Spinner};
 
 #[component]
 pub fn AccountForm<Repository: AccountRepository + Clone + Send + Sync + 'static, Notifications: Notifier>(

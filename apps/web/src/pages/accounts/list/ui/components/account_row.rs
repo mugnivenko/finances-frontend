@@ -4,7 +4,7 @@ use strum::IntoEnumIterator;
 use domain::accounts::AccountSummary;
 
 use crate::pages::accounts::list::AccountColumn;
-use crate::shared::ui::{TableCell, TableRow};
+use ui::{TableCell, TableRow};
 
 #[component]
 pub fn AccountRow(account: AccountSummary) -> impl IntoView {
