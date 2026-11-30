@@ -9,6 +9,8 @@ pub mod data_grid;
 pub mod dialog;
 pub mod dropdown_menu;
 pub mod forms;
+pub mod input_group;
+pub mod kbd;
 pub mod label;
 pub mod popover;
 pub mod select;

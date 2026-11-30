@@ -13,6 +13,7 @@ jiff = { workspace = true, features = ["js"] }
 keyboard-types = "0.8.3"
 leptos.workspace = true
 leptos_router = { version = "0.8.0" }
+derive-where.workspace = true
 leptos_ui.workspace = true
 lucide-leptos = { version = "3.63.0", default-features = false, features = ["arrows", "layout", "text", "home", "finance", "notifications", "accessibility", "cursors", "math"] }
 strum = { version = "0.28.0", features = ["derive"] }

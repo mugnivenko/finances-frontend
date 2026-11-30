@@ -20,6 +20,10 @@ pub use components::data_grid::*;
 pub use components::dialog::*;
 pub use components::dropdown_menu::*;
 pub use components::forms::{FormCombobox, FormErrors, FormField, FormSelect};
+pub use components::input_group::{
+    InputGroup, InputGroupAddon, InputGroupAddonAlign, InputGroupButton, InputGroupButtonSize, InputGroupButtonVariant,
+    InputGroupText,
+};
 pub use components::label::Label;
 pub use components::popover::*;
 pub use components::select::*;
@@ -35,3 +39,5 @@ pub use components::toggle_group::{
 pub use model::{DisclosureViewModel, ListOption};
 
 pub use native::datetime_local::DatetimeLocal;
+pub use native::input::{Input, InputType};
+pub use native::number_input::NumberInput;

@@ -2,5 +2,6 @@
 @import "./src/components/popover/popover.css";
 @import "./src/components/select/select.css";
 @import "./src/components/toast/toast.css";
+@import "./src/native/input.css";
 
 @source "./src";
